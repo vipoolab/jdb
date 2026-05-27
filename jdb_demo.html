@@ -1,0 +1,2619 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="JDB Mobile Banking AI Voice Assistant — In-app conversational banking with voice support for Lao, Thai, and English.">
+<meta property="og:title" content="JDB Mobile Banking · AI Voice Assistant">
+<meta property="og:description" content="Voice-enabled banking assistant — Lao + Thai + English. Powered by Qwen 3.5.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://jdb.com.la/wp-content/uploads/2020/08/Logo-jdb-final-1.png">
+<meta name="theme-color" content="#1e3a8a">
+<title>JDB Mobile Banking · AI Voice Assistant Demo</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+Lao:wght@400;500;600;700;800&family=Noto+Sans+Thai:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<script>
+  tailwind.config = { theme: { extend: {
+    colors: {
+      'jdb-blue': '#1d4ed8',
+      'jdb-blue-deep': '#1e3a8a',
+      'jdb-blue-light': '#3b82f6',
+      'jdb-red': '#dc2626',
+      'jdb-gold': '#fbbf24',
+      'ink-900': '#0a0a0c',
+      'ink-800': '#16181d',
+      'ink-700': '#1f232c',
+      'ink-600': '#2a2f3a',
+    },
+    fontFamily: {
+      sans: ['Inter', 'Noto Sans Thai', 'Noto Sans Lao', 'system-ui'],
+      mono: ['JetBrains Mono', 'monospace'],
+    }
+  } } };
+</script>
+<style>
+  html, body { height: 100%; }
+  body {
+    background: radial-gradient(circle at 30% 0%, #0f172a 0%, #020617 60%);
+    font-family: 'Inter', 'Noto Sans Thai', 'Noto Sans Lao', system-ui;
+    color: #e5e7eb;
+  }
+  body.lao { font-family: 'Noto Sans Lao', 'Inter', system-ui; }
+  body.th  { font-family: 'Noto Sans Thai', 'Inter', system-ui; }
+  .num { font-family: 'JetBrains Mono', monospace; }
+
+  /* ============= PHONE FRAME ============= */
+  .phone {
+    width: 390px; height: 844px;
+    background: #0a0a0c;
+    border-radius: 50px;
+    padding: 12px;
+    box-shadow:
+      0 0 0 2px #2a2f3a,
+      0 0 0 8px #16181d,
+      0 30px 80px -20px rgba(0,0,0,.8),
+      0 40px 60px -30px rgba(29,78,216,.25);
+    position: relative;
+  }
+  .phone-screen {
+    width: 100%; height: 100%;
+    background: #000;
+    border-radius: 38px;
+    overflow: hidden;
+    position: relative;
+    display: flex; flex-direction: column;
+  }
+  .notch {
+    position: absolute; top: 8px; left: 50%; transform: translateX(-50%);
+    width: 120px; height: 32px; background: #000; border-radius: 20px;
+    z-index: 50; display: flex; align-items: center; justify-content: center;
+  }
+  .notch-dot { width: 8px; height: 8px; background: #1a1f2c; border-radius: 100%; }
+
+  /* ============= STATUS BAR ============= */
+  .status-bar {
+    height: 48px; padding: 14px 28px 0;
+    display: flex; align-items: flex-start; justify-content: space-between;
+    font-size: 14px; font-weight: 600; color: #fff;
+    flex-shrink: 0;
+    position: relative; z-index: 1;
+  }
+  .status-time { font-weight: 700; }
+  .status-icons { display: flex; gap: 6px; align-items: center; }
+
+  /* ============= BLUE PATTERNED HEADER ============= */
+  .jdb-header {
+    background:
+      radial-gradient(circle at 50% 80%, rgba(255,255,255,.05) 0%, transparent 40%),
+      linear-gradient(135deg, #1e40af 0%, #1d4ed8 50%, #1e3a8a 100%);
+    position: relative;
+    overflow: hidden;
+    color: white;
+  }
+  .jdb-header::before {
+    content: ''; position: absolute; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 80 80' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='0.07' stroke-width='1'%3E%3Cpath d='M40 5 L55 20 L40 35 L25 20 Z'/%3E%3Cpath d='M40 45 L55 60 L40 75 L25 60 Z'/%3E%3Cpath d='M5 25 L20 40 L5 55'/%3E%3Cpath d='M75 25 L60 40 L75 55'/%3E%3Ccircle cx='40' cy='40' r='14'/%3E%3Ccircle cx='40' cy='40' r='28'/%3E%3C/g%3E%3C/svg%3E");
+    background-size: 80px 80px;
+    opacity: 0.5;
+    pointer-events: none;
+  }
+  .jdb-header > * { position: relative; z-index: 1; }
+
+  /* ============= JDB LOTUS LOGO ============= */
+  .lotus-logo {
+    display: inline-flex; align-items: center; justify-content: center;
+    border-radius: 100%; background: linear-gradient(135deg, #1d4ed8, #1e40af);
+    border: 2px solid rgba(255,255,255,.4);
+    box-shadow: 0 4px 12px rgba(29,78,216,.4);
+  }
+
+  /* ============= SCREENS ============= */
+  .screen {
+    display: none; flex-direction: column; flex: 1 1 0; min-height: 0;
+    background: #000;
+  }
+  .screen.active { display: flex; animation: fadeIn .25s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  .screen-body { flex: 1; overflow-y: auto; padding-bottom: 80px; }
+  .screen-body::-webkit-scrollbar { width: 0; }
+
+  /* ============= TILE GRID ============= */
+  .tile {
+    display: flex; flex-direction: column; align-items: center;
+    padding: 16px 8px 14px; border-radius: 14px;
+    border: 1px solid rgba(255,255,255,.1);
+    background: rgba(255,255,255,.02);
+    transition: all .15s ease; cursor: pointer; position: relative;
+  }
+  .tile:hover { background: rgba(255,255,255,.05); border-color: rgba(255,255,255,.18); }
+  .tile:active { transform: scale(.96); }
+  .tile-ic { width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; color: white; margin-bottom: 8px; }
+  .tile-label { font-size: 11px; font-weight: 600; color: #fff; text-align: center; line-height: 1.2; }
+  .badge-tag {
+    position: absolute; top: -6px; right: 8px;
+    background: #dc2626; color: white; font-size: 9px; font-weight: 800;
+    padding: 2px 8px; border-radius: 10px;
+    box-shadow: 0 2px 6px rgba(220,38,38,.5);
+  }
+
+  /* ============= BOTTOM NAV (5 TABS) ============= */
+  .bnav {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    height: 72px; flex-shrink: 0;
+    background: rgba(0,0,0,.92); backdrop-filter: blur(10px);
+    border-top: 1px solid rgba(255,255,255,.08);
+    display: flex; align-items: center; padding-bottom: 12px;
+    z-index: 30;
+  }
+  .bnav button {
+    flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px;
+    color: #6b7280; font-size: 10px; font-weight: 600;
+    padding: 6px 4px; transition: color .15s;
+  }
+  .bnav button.active { color: #fff; }
+  .bnav button.active .bnav-ic-wrap {
+    background: rgba(255,255,255,.1);
+  }
+  .bnav-ic-wrap {
+    width: 38px; height: 38px; border-radius: 100%;
+    display: flex; align-items: center; justify-content: center;
+    transition: background .15s;
+  }
+
+  /* ============= YES PAY FLOATING BUTTON ============= */
+  .yespay-fab {
+    position: absolute; right: 16px; bottom: 84px;
+    width: 56px; height: 56px; border-radius: 100%;
+    background: linear-gradient(135deg, #fde047, #facc15);
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 6px 16px rgba(250,204,21,.35), 0 0 0 3px rgba(0,0,0,.6);
+    z-index: 25; color: #1e40af;
+    font-size: 9px; font-weight: 900; line-height: 1; text-align: center;
+  }
+
+  /* ============= AI MIC FAB (REPLACES OLD CHATBOT) ============= */
+  .ai-fab {
+    position: absolute; right: 16px; bottom: 152px;
+    width: 56px; height: 56px; border-radius: 100%;
+    background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 8px 20px -4px rgba(220,38,38,.6), 0 0 0 3px rgba(0,0,0,.6);
+    z-index: 25; color: white; cursor: pointer;
+    transition: transform .15s;
+  }
+  .ai-fab::before {
+    content: ''; position: absolute; inset: -4px; border-radius: 100%;
+    border: 2px solid rgba(220,38,38,.45);
+    animation: pulse 2.2s ease-out infinite;
+  }
+  @keyframes pulse {
+    0% { transform: scale(.92); opacity: .6; }
+    100% { transform: scale(1.45); opacity: 0; }
+  }
+  .ai-fab .ai-tag {
+    position: absolute; top: -4px; right: -10px;
+    background: #fbbf24; color: #1e3a8a; font-size: 9px; font-weight: 800;
+    padding: 2px 6px; border-radius: 8px;
+  }
+  .ai-fab:hover { transform: scale(1.05); }
+  .ai-fab:active { transform: scale(.94); }
+
+  /* ============= AI SHEET ============= */
+  .ai-backdrop {
+    position: absolute; inset: 0; background: rgba(0,0,0,.5); backdrop-filter: blur(4px);
+    z-index: 40; opacity: 0; pointer-events: none; transition: opacity .25s;
+  }
+  .ai-backdrop.open { opacity: 1; pointer-events: auto; }
+  .ai-sheet {
+    position: absolute; left: 0; right: 0; bottom: 0;
+    background: #0c1220;
+    border-top-left-radius: 28px; border-top-right-radius: 28px;
+    transform: translateY(100%); transition: transform .35s cubic-bezier(.22,1,.36,1);
+    z-index: 45; display: flex; flex-direction: column;
+    max-height: 88%; min-height: 60%;
+    border: 1px solid rgba(255,255,255,.08); border-bottom: none;
+  }
+  .ai-sheet.open { transform: translateY(0); }
+  .ai-handle {
+    width: 40px; height: 4px; background: rgba(255,255,255,.25);
+    border-radius: 2px; margin: 10px auto 0;
+  }
+
+  /* ============= CHAT BUBBLES ============= */
+  .bubble-ai {
+    background: #1f2937; color: #e5e7eb;
+    padding: 10px 14px; border-radius: 18px;
+    border-bottom-left-radius: 4px;
+    max-width: 78%; font-size: 13.5px; line-height: 1.45;
+  }
+  .bubble-user {
+    background: linear-gradient(135deg, #1d4ed8, #1e3a8a); color: white;
+    padding: 10px 14px; border-radius: 18px;
+    border-bottom-right-radius: 4px;
+    max-width: 78%; font-size: 13.5px; line-height: 1.45;
+    margin-left: auto;
+  }
+  .bubble-action {
+    background: rgba(251,191,36,.12); color: #fbbf24;
+    border: 1px solid rgba(251,191,36,.3);
+    padding: 8px 12px; border-radius: 12px;
+    font-size: 12px; font-weight: 600;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .bubble-typing {
+    background: #1f2937; padding: 12px 14px; border-radius: 18px;
+    border-bottom-left-radius: 4px; max-width: 60px;
+    display: flex; gap: 4px;
+  }
+  .bubble-typing span {
+    width: 6px; height: 6px; background: #6b7280; border-radius: 100%;
+    animation: typing 1.2s ease-in-out infinite;
+  }
+  .bubble-typing span:nth-child(2) { animation-delay: .15s; }
+  .bubble-typing span:nth-child(3) { animation-delay: .3s; }
+  @keyframes typing {
+    0%, 60%, 100% { opacity: .3; transform: translateY(0); }
+    30% { opacity: 1; transform: translateY(-4px); }
+  }
+
+  /* ============= MIC BUTTON STATES ============= */
+  .mic-btn {
+    width: 64px; height: 64px; border-radius: 100%;
+    background: linear-gradient(135deg, #dc2626, #991b1b);
+    display: flex; align-items: center; justify-content: center; color: white;
+    box-shadow: 0 8px 24px -4px rgba(220,38,38,.5);
+    position: relative; transition: all .15s;
+  }
+  .mic-btn:active { transform: scale(.94); }
+  .mic-btn.listening {
+    background: linear-gradient(135deg, #ef4444, #dc2626);
+  }
+  .mic-btn.listening::before {
+    content: ''; position: absolute; inset: -8px; border-radius: 100%;
+    border: 3px solid rgba(239,68,68,.7);
+    animation: mic-ripple 1s ease-out infinite;
+  }
+  @keyframes mic-ripple {
+    0% { transform: scale(.95); opacity: 1; }
+    100% { transform: scale(1.45); opacity: 0; }
+  }
+
+  /* ============= LANGUAGE TOGGLE ============= */
+  .lang-tab {
+    padding: 6px 14px; border-radius: 100px;
+    font-size: 12px; font-weight: 700; transition: all .15s;
+    cursor: pointer; border: 1px solid transparent;
+  }
+  .lang-tab.active {
+    background: #fff; color: #1e3a8a; border-color: #fff;
+  }
+  .lang-tab:not(.active) {
+    color: #94a3b8; border-color: rgba(148,163,184,.2);
+  }
+  .lang-tab:not(.active):hover { color: #fff; }
+
+  /* ============= MISC ============= */
+  .chip-pill {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 5px 11px; border-radius: 100px;
+    background: rgba(255,255,255,.08);
+    border: 1px solid rgba(255,255,255,.12);
+    font-size: 11px; font-weight: 600; color: #e5e7eb;
+    flex-shrink: 0; white-space: nowrap;
+  }
+  .chip-pill.active { background: #1d4ed8; border-color: #3b82f6; color: white; }
+
+  .toast {
+    position: fixed; top: 24px; left: 50%; transform: translateX(-50%);
+    background: #0f172a; border: 1px solid rgba(255,255,255,.15);
+    color: white; padding: 10px 18px; border-radius: 12px;
+    font-size: 13px; font-weight: 600; z-index: 100;
+    opacity: 0; pointer-events: none; transition: opacity .3s;
+    box-shadow: 0 12px 40px rgba(0,0,0,.5);
+  }
+  .toast.show { opacity: 1; }
+
+  /* Highlight pulse for AI-guided element */
+  @keyframes highlight-pulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(251,191,36,0); }
+    50% { box-shadow: 0 0 0 6px rgba(251,191,36,.4), 0 0 30px rgba(251,191,36,.5); }
+  }
+  .ai-highlight {
+    animation: highlight-pulse 1.4s ease-in-out 3;
+    border-color: #fbbf24 !important;
+  }
+
+  /* Voice log */
+  .voice-log { font-family: 'JetBrains Mono', monospace; font-size: 11px; }
+  .voice-log .ts { color: #6b7280; }
+  .voice-log .heard { color: #22c55e; }
+  .voice-log .intent { color: #fbbf24; }
+  .voice-log .nav { color: #3b82f6; }
+  .voice-log .speak { color: #a78bfa; }
+  .voice-log .err { color: #ef4444; }
+
+  /* Card item */
+  .list-item {
+    display: flex; align-items: center; gap: 14px;
+    padding: 12px 16px; border-bottom: 1px solid rgba(255,255,255,.06);
+  }
+  .list-item:hover { background: rgba(255,255,255,.03); }
+
+  .toggle {
+    position: relative; width: 42px; height: 24px; border-radius: 100px;
+    background: #374151; transition: background .2s; cursor: pointer; flex-shrink: 0;
+  }
+  .toggle::after {
+    content: ''; position: absolute; top: 2px; left: 2px;
+    width: 20px; height: 20px; border-radius: 100%; background: white;
+    transition: transform .2s;
+  }
+  .toggle.on { background: #1d4ed8; }
+  .toggle.on::after { transform: translateX(18px); }
+
+  /* Bank logo placeholders */
+  .bank-logo {
+    width: 36px; height: 36px; border-radius: 100%; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 11px; color: white;
+  }
+
+  /* Card visual */
+  .card-visual {
+    background: linear-gradient(135deg, #1e40af 0%, #1e3a8a 50%, #1d4ed8 100%);
+    border-radius: 16px; padding: 16px; color: white; position: relative; overflow: hidden;
+  }
+  .card-visual::after {
+    content: ''; position: absolute; top: -30%; right: -10%;
+    width: 180px; height: 180px;
+    background: radial-gradient(circle, rgba(220,38,38,.4), transparent 60%);
+    pointer-events: none;
+  }
+
+  /* Section divider */
+  .section-hdr {
+    background: #0c1220; padding: 10px 16px; font-size: 12px; font-weight: 700;
+    color: #94a3b8; letter-spacing: .5px;
+  }
+</style>
+</head>
+<body>
+<!-- Inline SVGs (definitions) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="ic-lotus" viewBox="0 0 40 40">
+      <circle cx="20" cy="20" r="19" fill="url(#lotus-grad)" stroke="white" stroke-width="0.5"/>
+      <defs><linearGradient id="lotus-grad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#3b82f6"/><stop offset="100%" stop-color="#1e3a8a"/></linearGradient></defs>
+      <g fill="white" transform="translate(20 22)">
+        <g><ellipse cx="0" cy="-9" rx="3" ry="9.5"/></g>
+        <g transform="rotate(72)"><ellipse cx="0" cy="-9" rx="3" ry="9.5"/></g>
+        <g transform="rotate(144)"><ellipse cx="0" cy="-9" rx="3" ry="9.5"/></g>
+        <g transform="rotate(216)"><ellipse cx="0" cy="-9" rx="3" ry="9.5"/></g>
+        <g transform="rotate(288)"><ellipse cx="0" cy="-9" rx="3" ry="9.5"/></g>
+        <circle r="3" fill="#1e40af"/>
+      </g>
+    </symbol>
+  </defs>
+</svg>
+
+<!-- ============= TOP CHROME ============= -->
+<div class="max-w-[1500px] mx-auto px-4 pt-4 pb-3 flex items-center justify-between">
+  <div class="flex items-center gap-3">
+    <svg width="36" height="36"><use href="#ic-lotus"/></svg>
+    <div>
+      <div class="text-[10px] font-bold tracking-widest text-jdb-gold">CONFIDENTIAL · LIVE DEMO</div>
+      <div class="text-base font-bold text-white">JDB Mobile Banking + AI Voice Assistant</div>
+    </div>
+  </div>
+  <div class="flex items-center gap-2">
+    <span class="text-[11px] text-slate-400 mr-2">Language:</span>
+    <div class="lang-tab active" data-lang="en" onclick="setLang('en')">EN</div>
+    <div class="lang-tab" data-lang="th" onclick="setLang('th')">TH</div>
+    <div class="lang-tab" data-lang="lo" onclick="setLang('lo')">ລາວ</div>
+    <button onclick="resetAll()" class="ml-3 text-[11px] font-semibold text-slate-300 hover:text-white border border-white/15 px-3 py-1.5 rounded-full">⟲ Reset</button>
+  </div>
+</div>
+
+<!-- ============= MAIN LAYOUT ============= -->
+<div class="max-w-[1500px] mx-auto px-4 pb-8 grid grid-cols-12 gap-5">
+  <!-- LEFT PANEL: Scenarios -->
+  <aside class="col-span-12 lg:col-span-3 order-2 lg:order-1">
+    <div class="bg-ink-800/60 border border-white/8 rounded-2xl p-4 backdrop-blur">
+      <div class="text-[10px] font-bold tracking-widest text-jdb-gold mb-1">QUICK SCENARIOS</div>
+      <div class="text-sm text-slate-300 mb-3" data-i18n="panel.scenarios.help">Tap to auto-trigger AI, or press the red mic button on the phone and speak.</div>
+      <div id="scenario-list" class="space-y-2"></div>
+    </div>
+
+    <div class="mt-4 bg-ink-800/60 border border-white/8 rounded-2xl p-4 backdrop-blur">
+      <div class="text-[10px] font-bold tracking-widest text-jdb-gold mb-2">VOICE STATUS</div>
+      <div id="voice-status" class="text-xs text-slate-300">Idle. Click mic to speak.</div>
+      <div id="voice-transcript" class="mt-2 text-sm text-white font-medium min-h-[20px]"></div>
+    </div>
+  </aside>
+
+  <!-- CENTER: PHONE -->
+  <div class="col-span-12 lg:col-span-6 order-1 lg:order-2 flex justify-center">
+    <div class="phone">
+      <div class="phone-screen" id="phone-screen">
+        <div class="notch"><div class="notch-dot"></div></div>
+
+        <!-- ============= STATUS BAR ============= -->
+        <div class="status-bar">
+          <span id="status-time" class="status-time num">15:35</span>
+          <div class="status-icons">
+            <!-- signal -->
+            <svg width="16" height="11" viewBox="0 0 17 11" fill="currentColor"><rect x="0" y="7" width="3" height="4" rx="0.5"/><rect x="4.5" y="5" width="3" height="6" rx="0.5"/><rect x="9" y="3" width="3" height="8" rx="0.5"/><rect x="13.5" y="0" width="3" height="11" rx="0.5"/></svg>
+            <span class="text-[12px] font-bold">5G</span>
+            <!-- battery -->
+            <svg width="25" height="12" viewBox="0 0 25 12" fill="none"><rect x="0.5" y="0.5" width="22" height="11" rx="3" stroke="currentColor"/><rect x="2" y="2" width="19" height="8" rx="2" fill="currentColor" opacity=".9"/><rect x="23" y="3.5" width="1.5" height="5" rx="0.5" fill="currentColor"/></svg>
+          </div>
+        </div>
+
+        <!-- ============= ALL SCREENS ============= -->
+        <div id="screens-container" class="flex-1 flex flex-col min-h-0 relative">
+          <!-- Screens injected via JS render -->
+        </div>
+
+        <!-- ============= BOTTOM NAV ============= -->
+        <div class="bnav" id="bnav">
+          <button data-nav="home" class="active" onclick="nav('home')">
+            <span class="bnav-ic-wrap"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-7h-6v7H4a1 1 0 0 1-1-1z"/></svg></span>
+            <span data-i18n="nav.banking">Banking</span>
+          </button>
+          <button data-nav="news" onclick="nav('news')">
+            <span class="bnav-ic-wrap"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H2v6h4l5 4z"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg></span>
+            <span data-i18n="nav.news">News</span>
+          </button>
+          <button data-nav="services" onclick="nav('services')">
+            <span class="bnav-ic-wrap"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><circle cx="17.5" cy="17.5" r="3.5"/><path d="M20 20l2 2"/></svg></span>
+            <span data-i18n="nav.services">Services</span>
+          </button>
+          <button data-nav="settings" onclick="nav('settings')">
+            <span class="bnav-ic-wrap"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></span>
+            <span data-i18n="nav.settings">Settings</span>
+          </button>
+          <button data-nav="others" onclick="nav('others')">
+            <span class="bnav-ic-wrap"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></span>
+            <span data-i18n="nav.others">Others</span>
+          </button>
+        </div>
+
+        <!-- AI MIC FAB -->
+        <button class="ai-fab" onclick="toggleAI()" id="ai-fab">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 11a1 1 0 1 0-2 0 5 5 0 0 1-10 0 1 1 0 1 0-2 0 7 7 0 0 0 6 6.93V20H8a1 1 0 1 0 0 2h8a1 1 0 1 0 0-2h-3v-2.07A7 7 0 0 0 19 11z"/></svg>
+          <span class="ai-tag">AI</span>
+        </button>
+
+        <!-- AI Sheet (overlay) -->
+        <div class="ai-backdrop" id="ai-backdrop" onclick="closeAI()"></div>
+        <div class="ai-sheet" id="ai-sheet">
+          <div class="ai-handle"></div>
+          <div class="px-5 pt-3 pb-2 flex items-center justify-between border-b border-white/8">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-full bg-gradient-to-br from-jdb-red to-red-800 flex items-center justify-center text-white">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 11a1 1 0 1 0-2 0 5 5 0 0 1-10 0 1 1 0 1 0-2 0 7 7 0 0 0 6 6.93V20H8a1 1 0 1 0 0 2h8a1 1 0 1 0 0-2h-3v-2.07A7 7 0 0 0 19 11z"/></svg>
+              </div>
+              <div>
+                <div class="text-[14px] font-bold text-white" data-i18n="ai.title">AI Voice Assistant</div>
+                <div class="text-[11px] text-slate-400 flex items-center gap-1.5 mt-0.5">
+                  <span class="relative flex h-2 w-2"><span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span><span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span></span>
+                  <span data-i18n="ai.online">Qwen 3.5 · TH + EN + ລາວ</span>
+                </div>
+              </div>
+            </div>
+            <button onclick="closeAI()" class="w-8 h-8 rounded-full bg-white/8 hover:bg-white/12 flex items-center justify-center text-slate-300">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>
+            </button>
+          </div>
+
+          <!-- Chat thread -->
+          <div id="ai-chat" class="flex-1 overflow-y-auto px-5 py-3 space-y-2.5"></div>
+
+          <!-- Suggested chips -->
+          <div class="px-5 pb-2">
+            <div class="text-[10px] font-bold tracking-widest text-slate-500 mb-2" data-i18n="ai.trysaying">TRY SAYING</div>
+            <div id="ai-chips" class="flex gap-1.5 overflow-x-auto pb-2" style="scrollbar-width:none"></div>
+          </div>
+
+          <!-- Mic + input -->
+          <div class="px-5 pb-5 flex items-center justify-between gap-3 border-t border-white/8 pt-3">
+            <div class="text-[11px] text-slate-400 flex-1" id="mic-hint" data-i18n="ai.michint">Tap mic and speak in Thai, English, or Lao</div>
+            <button class="mic-btn" id="mic-btn" onclick="toggleMic()">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 11a1 1 0 1 0-2 0 5 5 0 0 1-10 0 1 1 0 1 0-2 0 7 7 0 0 0 6 6.93V20H8a1 1 0 1 0 0 2h8a1 1 0 1 0 0-2h-3v-2.07A7 7 0 0 0 19 11z"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Toast -->
+        <div class="toast" id="toast"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT PANEL: Voice log + state -->
+  <aside class="col-span-12 lg:col-span-3 order-3">
+    <div class="bg-ink-800/60 border border-white/8 rounded-2xl p-4 backdrop-blur">
+      <div class="flex items-center justify-between mb-2">
+        <div class="text-[10px] font-bold tracking-widest text-jdb-gold">VOICE LOG</div>
+        <button onclick="clearLog()" class="text-[10px] text-slate-400 hover:text-white">clear</button>
+      </div>
+      <div id="log" class="voice-log space-y-1 max-h-[420px] overflow-y-auto"></div>
+    </div>
+
+    <div class="mt-4 bg-ink-800/60 border border-white/8 rounded-2xl p-4 backdrop-blur">
+      <div class="text-[10px] font-bold tracking-widest text-jdb-gold mb-2">SCOPE — 9 WORKFLOWS</div>
+      <ul class="text-[11px] text-slate-300 space-y-1">
+        <li class="flex gap-2"><span class="text-jdb-gold num">1.1</span> Reset password</li>
+        <li class="flex gap-2"><span class="text-jdb-gold num">1.3</span> Balance inquiry</li>
+        <li class="flex gap-2"><span class="text-jdb-gold num">1.5</span> Transfer money</li>
+        <li class="flex gap-2"><span class="text-jdb-gold num">1.6</span> Open account</li>
+        <li class="flex gap-2"><span class="text-jdb-gold num">1.8</span> FAQ (exchange rate, etc.)</li>
+        <li class="flex gap-2"><span class="text-jdb-gold num">1.10</span> Lock/Unlock card</li>
+        <li class="flex gap-2"><span class="text-jdb-gold num">1.11</span> Freeze saving</li>
+        <li class="flex gap-2"><span class="text-jdb-gold num">1.12</span> Reset card PIN</li>
+        <li class="flex gap-2"><span class="text-jdb-gold num">1.13</span> Open virtual card</li>
+      </ul>
+    </div>
+
+    <div class="mt-4 bg-emerald-900/20 border border-emerald-500/20 rounded-2xl p-4">
+      <div class="text-[10px] font-bold tracking-widest text-emerald-400 mb-1">BROWSER NOTE</div>
+      <div class="text-[11px] text-slate-300 leading-relaxed">For real voice: open in <b class="text-white">Chrome</b> or <b class="text-white">Edge</b>. Lao STT support varies; Thai + English work best.</div>
+    </div>
+  </aside>
+</div>
+
+<!-- All JS injected in subsequent edits -->
+<script>
+/* ============================================================
+   JDB Mobile Banking + AI Voice Assistant — Demo
+   Voice: TH / EN / LO via Web Speech API
+   ============================================================ */
+
+// ============= STATE =============
+const state = {
+  lang: 'en',              // en | th | lo
+  screen: 'home',
+  aiOpen: false,
+  micActive: false,
+  balanceVisible: false,
+  cardLocked: false,
+  savingFrozen: false,
+  lastIntent: null,
+};
+
+// ============= STATIC DATA =============
+const USER = {
+  name: { en: 'Patcharida Tachakulkiti', th: 'พัชริดา ทชกุลกิติ', lo: 'ປັດຊະຣິດາ ທະຈະກຸນກິຕິ' },
+  accountNo: '063-2001-00-00018236',
+  balance: 490000, // LAK
+  currency: 'LAK',
+};
+
+const BANKS = [
+  { code: 'JDB',  name: 'Joint Development Bank Public', color: '#1d4ed8', mono: 'J' },
+  { code: 'BCEL', name: 'Banque Pour Le Commerce Exterieur Lao Public', color: '#dc2626', mono: 'B' },
+  { code: 'LVB',  name: 'Lao-Viet Bank Co., Ltd', color: '#2563eb', mono: 'LV' },
+  { code: 'BIC',  name: 'BIC Bank Lao Co., Ltd', color: '#0f172a', mono: 'BIC' },
+  { code: 'LDB',  name: 'Lao Development Bank', color: '#0ea5e9', mono: 'LDB' },
+  { code: 'IDB',  name: 'Indochina Bank Ltd', color: '#7c3aed', mono: 'I' },
+  { code: 'MJB',  name: 'Maruhan Japan Bank Lao Co., Ltd', color: '#b91c1c', mono: 'M' },
+  { code: 'APB',  name: 'Agricultural Promotion Bank', color: '#15803d', mono: 'A' },
+  { code: 'MCB',  name: 'Military Commercial Joint Stock Bank — Laos Branch', color: '#991b1b', mono: 'MB' },
+  { code: 'KBANK',name: 'Kasikornbank in Lao PDR', color: '#059669', mono: 'K' },
+  { code: 'VTB',  name: 'VietinBank Lao Limited', color: '#1e40af', mono: 'V' },
+  { code: 'ACL',  name: 'ACLEDA Bank Lao Ltd', color: '#0c4a6e', mono: 'AC' },
+  { code: 'BFL',  name: 'Banque Franco-Lao Ltd', color: '#0284c7', mono: 'BFL' },
+  { code: 'PSV',  name: 'Phongsavanh Bank', color: '#65a30d', mono: 'PS' },
+  { code: 'SCB',  name: 'Sacombank Lao', color: '#0369a1', mono: 'SC' },
+  { code: 'LCNB', name: 'Lao China Bank', color: '#dc2626', mono: 'LC' },
+  { code: 'LBB',  name: 'Laos Bullion Bank', color: '#b45309', mono: 'LB' },
+];
+
+const TRANSACTIONS = [
+  { id: 1, label: 'RT FEE ACCOUNT OPENING',  dt: '21/05/2026 20:07:53', amount: -10000, kind: 'fee' },
+  { id: 2, label: 'CS CASH DEPOSIT',         dt: '21/05/2026 13:49:13', amount:  500000, kind: 'deposit' },
+  { id: 3, label: 'TF TRANSFER OUT',         dt: '20/05/2026 11:22:01', amount:  -85000, kind: 'transfer' },
+  { id: 4, label: 'SLA SALARY CREDIT',       dt: '15/05/2026 09:15:00', amount: 4200000, kind: 'salary' },
+  { id: 5, label: 'BP UTILITY BILL',         dt: '10/05/2026 18:30:44', amount:  -78500, kind: 'bill' },
+];
+
+const FX_RATES = {
+  USD: { buy: 21689, sell: 21890 },
+  THB: { buy: 605,   sell: 625 },
+  CNY: { buy: 2990,  sell: 3050 },
+  EUR: { buy: 23450, sell: 23890 },
+  VND: { buy: 0.85,  sell: 0.91 },
+};
+
+// ============= I18N =============
+const STRINGS = {
+  en: {
+    'panel.scenarios.help': 'Tap to auto-trigger AI, or press the red mic button on the phone and speak.',
+    'nav.banking': 'Banking', 'nav.news': 'News', 'nav.services': 'Services',
+    'nav.settings': 'Settings', 'nav.others': 'Others',
+
+    'home.greeting.morning': 'Good morning', 'home.greeting.afternoon': 'Good afternoon', 'home.greeting.evening': 'Good evening',
+    'home.financial': 'Financial Transaction', 'home.verified': 'Verified',
+    'home.showbalance': 'Show Balance', 'home.hidebalance': 'Hide Balance',
+
+    'tile.statement': 'Statement', 'tile.cardinfo': 'Card Info', 'tile.histories': 'My Histories',
+    'tile.transfer': 'Transfer', 'tile.autopay': 'Auto Pay', 'tile.book': 'Book tickets',
+    'tile.moneygram': 'Moneygram', 'tile.lfx': 'LFX',
+    'tile.openacc': 'Open an account', 'tile.topup': 'Top Up my account',
+    'tile.popular': 'Popular', 'tile.new': 'New',
+
+    'stmt.title': 'Statement', 'stmt.acctype': 'Account Type', 'stmt.accno': 'Account No.',
+    'stmt.balance': 'Available Balance', 'stmt.saving': 'Saving Account',
+    'stmt.month.may': 'May 2026',
+
+    'news.title': 'News',
+    'news.1.title': '2025 Annual General Meeting of Shareholders',
+    'news.1.body': 'Joint Development Bank Public — AGM held 29 April 2026 at Head Office Floor 6.',
+    'news.2.title': 'MoU signing with BCEL-KT',
+    'news.2.body': 'Strengthening cross-bank services across Lao PDR. Signed 06 April 2026.',
+    'news.3.title': 'JDB receives BOL commendation 2024-2025',
+    'news.3.body': 'Bank of Lao PDR commends JDB for outstanding compliance and innovation.',
+
+    'srv.title': 'Services', 'srv.savings': 'Savings Account', 'srv.fixed': 'Fixed Deposit',
+    'srv.current': 'Current Account', 'srv.payroll': 'Payroll Loan', 'srv.sme': 'SME Credit',
+    'srv.body.savings': 'Earn interest with flexible deposits.',
+    'srv.body.fixed': 'Lock in higher rates — 8.5% p.a. for 12 months.',
+    'srv.body.current': 'For daily business transactions.',
+    'srv.body.payroll': 'Pre-approved loans for salaried employees.',
+    'srv.body.sme': 'Working capital and asset financing for SMEs.',
+
+    'set.title': 'Settings',
+    'set.general': 'Settings', 'set.security': 'Security', 'set.others': 'Others',
+    'set.language': 'Language', 'set.theme': 'Theme', 'set.notif': 'Notifications',
+    'set.eslip': 'Save E-slip Automatically',
+    'set.bio': 'Fingerprint / Face Scan', 'set.changepin': 'Change PIN',
+    'set.hidebal': 'Hide Balance', 'set.mark': 'Mark Account Number',
+    'set.devices': 'Device Management', 'set.txnlimit': 'Transaction Limit',
+    'set.tnc': 'Terms and Conditions',
+
+    'oth.title': 'Other Services', 'oth.fx': 'Exchange Rate', 'oth.ir': 'Interest Rate',
+    'oth.fee': 'Fee', 'oth.atm': 'ATM Locations', 'oth.promo': 'Promotion',
+
+    'tr.title': 'Transfer', 'tr.from': 'From Account', 'tr.destbank': 'Destination Bank',
+    'tr.destacc': 'Destination Account', 'tr.enteracc': 'Enter Account No. or Phone Number',
+    'tr.recent': 'Recent', 'tr.fav': 'Favorite', 'tr.cancel': 'Cancel', 'tr.next': 'Next',
+    'tr.searchacc': 'Search recent account no.',
+
+    'sb.title': 'Select Bank',
+
+    'card.title': 'Card Info', 'card.primary': 'JDB Visa Debit', 'card.holder': 'Cardholder',
+    'card.expires': 'Expires', 'card.lock': 'Lock Card', 'card.unlock': 'Unlock Card',
+    'card.resetpin': 'Reset PIN', 'card.limits': 'Limits', 'card.virtual': 'Virtual Card',
+    'card.locked.toast': 'Card locked. Transactions blocked.',
+    'card.unlocked.toast': 'Card unlocked. You can transact again.',
+    'card.locked.label': 'CARD LOCKED',
+
+    'pwd.title': 'Reset Password', 'pwd.body': 'We will send a verification code to your registered phone.',
+    'pwd.phone': 'Phone Number', 'pwd.sendcode': 'Send OTP',
+    'pin.title': 'Reset Card PIN', 'pin.body': 'Choose your new 6-digit card PIN.', 'pin.new': 'New PIN',
+
+    'open.title': 'Open an account', 'open.saving': 'Saving Account', 'open.fixed': 'Fixed Deposit',
+    'open.saving.body': 'No minimum balance · 0.5% p.a.',
+    'open.fixed.body': '12-month lock · 8.5% p.a.',
+
+    'vc.title': 'Open Virtual Card',
+    'vc.body': 'Instant virtual card for online purchases. No physical delivery needed.',
+    'vc.create': 'Create Virtual Card',
+
+    'fz.title': 'Freeze Saving Account',
+    'fz.body': 'Temporarily block all outgoing transactions from your saving account.',
+    'fz.confirm': 'Confirm Freeze', 'fz.unfreeze': 'Unfreeze Account',
+    'fz.frozen.toast': 'Saving account frozen.',
+    'fz.unfrozen.toast': 'Saving account active.',
+
+    'fx.title': 'Exchange Rate', 'fx.subtitle': 'Updated today, 15:30 ICT', 'fx.buy': 'Buy', 'fx.sell': 'Sell',
+
+    'cc.title': 'JDB Call Center', 'cc.yes': 'JDB YES',
+    'cc.subtitle': 'Available 24 hours to assist you on any issues.',
+    'cc.contact': 'Contact JDB', 'cc.chat': 'Chat via text', 'cc.ai': 'Talk to AI Assistant',
+
+    'ai.title': 'AI Assistant',
+    'ai.online': 'Qwen 3.5 · TH + EN + ລາວ · voice in · text out',
+    'ai.greeting': 'Hi! I am JDB AI. How can I help? You can speak or type in Thai, English, or Lao — I will reply in text.',
+    'ai.trysaying': 'TRY SAYING',
+    'ai.michint': 'Tap mic and speak — I will reply in text',
+    'ai.listening': 'Listening...',
+    'ai.thinking': 'Thinking...',
+    'ai.unknown': "I didn't catch that. You can ask about your balance, transfer money, lock a card, open an account, reset PIN or password.",
+    'ai.action.opening': 'Opening',
+
+    'voice.idle': 'Idle. Click mic to speak.',
+    'voice.listening': 'Listening in',
+    'voice.thinking': 'Processing...',
+    'voice.heard': 'Heard',
+    'voice.nosupport': 'Speech recognition not supported in this browser. Use Chrome or Edge.',
+    'voice.permdenied': 'Microphone permission denied. Enable in browser settings.',
+    'voice.err': 'Error',
+  },
+  th: {
+    'panel.scenarios.help': 'แตะเพื่อเรียก AI หรือกดปุ่มไมโครโฟนสีแดงบนโทรศัพท์แล้วพูด',
+    'nav.banking': 'ธนาคาร', 'nav.news': 'ข่าว', 'nav.services': 'บริการ',
+    'nav.settings': 'ตั้งค่า', 'nav.others': 'อื่นๆ',
+
+    'home.greeting.morning': 'สวัสดีตอนเช้า', 'home.greeting.afternoon': 'สวัสดีตอนบ่าย', 'home.greeting.evening': 'สวัสดีตอนเย็น',
+    'home.financial': 'รายการธุรกรรม', 'home.verified': 'ยืนยันตัวตน',
+    'home.showbalance': 'แสดงยอด', 'home.hidebalance': 'ซ่อนยอด',
+
+    'tile.statement': 'รายการเดินบัญชี', 'tile.cardinfo': 'ข้อมูลบัตร', 'tile.histories': 'ประวัติของฉัน',
+    'tile.transfer': 'โอนเงิน', 'tile.autopay': 'หักอัตโนมัติ', 'tile.book': 'จองตั๋ว',
+    'tile.moneygram': 'Moneygram', 'tile.lfx': 'LFX',
+    'tile.openacc': 'เปิดบัญชี', 'tile.topup': 'เติมเงิน',
+    'tile.popular': 'ยอดนิยม', 'tile.new': 'ใหม่',
+
+    'stmt.title': 'รายการเดินบัญชี', 'stmt.acctype': 'ประเภทบัญชี', 'stmt.accno': 'เลขบัญชี',
+    'stmt.balance': 'ยอดคงเหลือ', 'stmt.saving': 'บัญชีออมทรัพย์',
+    'stmt.month.may': 'พฤษภาคม 2026',
+
+    'news.title': 'ข่าว',
+    'news.1.title': 'การประชุมสามัญผู้ถือหุ้น ประจำปี 2025',
+    'news.1.body': 'ธนาคารร่วมพัฒนา มหาชน — จัดขึ้นวันที่ 29 เมษายน 2026 สำนักงานใหญ่ ชั้น 6',
+    'news.2.title': 'พิธีลงนาม MoU กับ BCEL-KT',
+    'news.2.body': 'เสริมสร้างบริการระหว่างธนาคารทั่ว สปป.ลาว · ลงนาม 06 เมษายน 2026',
+    'news.3.title': 'JDB ได้รับใบยกย่องจาก ธปท.ลาว ประจำปี 2024-2025',
+    'news.3.body': 'ธนาคารแห่ง สปป.ลาว ยกย่อง JDB ด้านการปฏิบัติตามและนวัตกรรม',
+
+    'srv.title': 'บริการ', 'srv.savings': 'บัญชีฝากออมทรัพย์', 'srv.fixed': 'บัญชีฝากประจำ',
+    'srv.current': 'บัญชีกระแสรายวัน', 'srv.payroll': 'สินเชื่อเงินเดือน', 'srv.sme': 'สินเชื่อ SME',
+    'srv.body.savings': 'รับดอกเบี้ยพร้อมความยืดหยุ่น',
+    'srv.body.fixed': 'ดอกเบี้ยสูงสุด 8.5% ต่อปี 12 เดือน',
+    'srv.body.current': 'สำหรับธุรกรรมประจำวันของธุรกิจ',
+    'srv.body.payroll': 'สินเชื่อพรีอนุมัติสำหรับพนักงานเงินเดือน',
+    'srv.body.sme': 'เงินทุนหมุนเวียนและสินทรัพย์สำหรับ SME',
+
+    'set.title': 'ตั้งค่า',
+    'set.general': 'ตั้งค่าทั่วไป', 'set.security': 'ความปลอดภัย', 'set.others': 'อื่นๆ',
+    'set.language': 'ภาษา', 'set.theme': 'ธีม', 'set.notif': 'การแจ้งเตือน',
+    'set.eslip': 'บันทึก E-slip อัตโนมัติ',
+    'set.bio': 'สแกนนิ้ว/ใบหน้า', 'set.changepin': 'เปลี่ยน PIN',
+    'set.hidebal': 'ซ่อนยอดเงิน', 'set.mark': 'ปกปิดเลขบัญชี',
+    'set.devices': 'จัดการอุปกรณ์', 'set.txnlimit': 'วงเงินทำธุรกรรม',
+    'set.tnc': 'ข้อกำหนดและเงื่อนไข',
+
+    'oth.title': 'บริการอื่นๆ', 'oth.fx': 'อัตราแลกเปลี่ยน', 'oth.ir': 'อัตราดอกเบี้ย',
+    'oth.fee': 'ค่าธรรมเนียม', 'oth.atm': 'ตู้ ATM', 'oth.promo': 'โปรโมชั่น',
+
+    'tr.title': 'โอนเงิน', 'tr.from': 'จากบัญชี', 'tr.destbank': 'ธนาคารปลายทาง',
+    'tr.destacc': 'บัญชีปลายทาง', 'tr.enteracc': 'กรอกเลขบัญชีหรือเบอร์โทร',
+    'tr.recent': 'ล่าสุด', 'tr.fav': 'รายการโปรด', 'tr.cancel': 'ยกเลิก', 'tr.next': 'ถัดไป',
+    'tr.searchacc': 'ค้นหาเลขบัญชีล่าสุด',
+
+    'sb.title': 'เลือกธนาคาร',
+
+    'card.title': 'ข้อมูลบัตร', 'card.primary': 'JDB Visa Debit', 'card.holder': 'ผู้ถือบัตร',
+    'card.expires': 'วันหมดอายุ', 'card.lock': 'ล็อคบัตร', 'card.unlock': 'ปลดล็อคบัตร',
+    'card.resetpin': 'เปลี่ยน PIN', 'card.limits': 'วงเงิน', 'card.virtual': 'บัตรเสมือน',
+    'card.locked.toast': 'ล็อคบัตรแล้ว ทำธุรกรรมไม่ได้',
+    'card.unlocked.toast': 'ปลดล็อคบัตรแล้ว',
+    'card.locked.label': 'บัตรถูกล็อค',
+
+    'pwd.title': 'รีเซ็ตรหัสผ่าน', 'pwd.body': 'เราจะส่ง OTP ไปยังเบอร์โทรที่ลงทะเบียน',
+    'pwd.phone': 'เบอร์โทรศัพท์', 'pwd.sendcode': 'ส่ง OTP',
+    'pin.title': 'เปลี่ยน PIN บัตร', 'pin.body': 'ตั้ง PIN ใหม่ 6 หลัก', 'pin.new': 'PIN ใหม่',
+
+    'open.title': 'เปิดบัญชี', 'open.saving': 'บัญชีออมทรัพย์', 'open.fixed': 'บัญชีฝากประจำ',
+    'open.saving.body': 'ไม่มีขั้นต่ำ · 0.5% ต่อปี',
+    'open.fixed.body': 'ล็อค 12 เดือน · 8.5% ต่อปี',
+
+    'vc.title': 'เปิดบัตรเสมือน',
+    'vc.body': 'บัตรเสมือนทันใจสำหรับซื้อของออนไลน์ ไม่ต้องส่งบัตรจริง',
+    'vc.create': 'สร้างบัตรเสมือน',
+
+    'fz.title': 'อายัดบัญชีออมทรัพย์',
+    'fz.body': 'ระงับธุรกรรมขาออกของบัญชีออมทรัพย์ชั่วคราว',
+    'fz.confirm': 'ยืนยันอายัด', 'fz.unfreeze': 'ยกเลิกอายัด',
+    'fz.frozen.toast': 'อายัดบัญชีออมทรัพย์แล้ว',
+    'fz.unfrozen.toast': 'บัญชีออมทรัพย์ใช้งานได้',
+
+    'fx.title': 'อัตราแลกเปลี่ยน', 'fx.subtitle': 'อัพเดต 15:30 น. วันนี้', 'fx.buy': 'รับซื้อ', 'fx.sell': 'ขาย',
+
+    'cc.title': 'ศูนย์บริการ JDB', 'cc.yes': 'JDB YES',
+    'cc.subtitle': 'พร้อมให้บริการตลอด 24 ชั่วโมง',
+    'cc.contact': 'ติดต่อ JDB', 'cc.chat': 'แชทข้อความ', 'cc.ai': 'พูดกับ AI Assistant',
+
+    'ai.title': 'ผู้ช่วย AI',
+    'ai.online': 'Qwen 3.5 · ไทย + อังกฤษ + ลาว · พูดเข้า ตอบเป็นข้อความ',
+    'ai.greeting': 'สวัสดีค่ะ ฉันเป็น AI ของ JDB มีอะไรให้ช่วย? พูดหรือพิมพ์ได้ทั้งไทย อังกฤษ หรือลาว ฉันจะตอบเป็นข้อความ',
+    'ai.trysaying': 'ลองพูดว่า',
+    'ai.michint': 'แตะไมโครโฟนแล้วพูด — ตอบเป็นข้อความ',
+    'ai.listening': 'กำลังฟัง...',
+    'ai.thinking': 'กำลังคิด...',
+    'ai.unknown': 'ฟังไม่ชัดเลยค่ะ ลองพูดเช่น "ยอดเงินเท่าไหร่", "โอนเงิน 500,000 ให้แม่", "ล็อคบัตร", "เปิดบัญชี" ดูนะคะ',
+    'ai.action.opening': 'กำลังเปิด',
+
+    'voice.idle': 'พร้อมใช้งาน · กดไมโครโฟนเพื่อพูด',
+    'voice.listening': 'กำลังฟัง',
+    'voice.thinking': 'กำลังประมวลผล...',
+    'voice.heard': 'ได้ยิน',
+    'voice.nosupport': 'เบราว์เซอร์นี้ไม่รองรับ Speech Recognition ใช้ Chrome หรือ Edge',
+    'voice.permdenied': 'ปฏิเสธสิทธิ์ไมโครโฟน เปิดในตั้งค่าเบราว์เซอร์',
+    'voice.err': 'ผิดพลาด',
+  },
+  lo: {
+    'panel.scenarios.help': 'ແຕະເພື່ອເລີ່ມ AI ຫຼື ກົດປຸ່ມໄມໂຄຣໂຟນສີແດງ ແລ້ວເວົ້າ',
+    'nav.banking': 'ທະນາຄານ', 'nav.news': 'ຂ່າວ', 'nav.services': 'ບໍລິການ',
+    'nav.settings': 'ຕັ້ງຄ່າ', 'nav.others': 'ອື່ນໆ',
+
+    'home.greeting.morning': 'ສະບາຍດີຕອນເຊົ້າ', 'home.greeting.afternoon': 'ສະບາຍດີຕອນບ່າຍ', 'home.greeting.evening': 'ສະບາຍດີຕອນແລງ',
+    'home.financial': 'ການເຄື່ອນໄຫວທາງການເງິນ', 'home.verified': 'ຢືນຢັນແລ້ວ',
+    'home.showbalance': 'ສະແດງຍອດ', 'home.hidebalance': 'ເຊື່ອງຍອດ',
+
+    'tile.statement': 'ລາຍການ', 'tile.cardinfo': 'ຂໍ້ມູນບັດ', 'tile.histories': 'ປະຫວັດຂອງຂ້ອຍ',
+    'tile.transfer': 'ໂອນເງິນ', 'tile.autopay': 'ຫັກອັດຕະໂນມັດ', 'tile.book': 'ຈອງປີ້',
+    'tile.moneygram': 'Moneygram', 'tile.lfx': 'LFX',
+    'tile.openacc': 'ເປີດບັນຊີ', 'tile.topup': 'ຕື່ມເງິນ',
+    'tile.popular': 'ນິຍົມ', 'tile.new': 'ໃໝ່',
+
+    'stmt.title': 'ລາຍການ', 'stmt.acctype': 'ປະເພດບັນຊີ', 'stmt.accno': 'ເລກບັນຊີ',
+    'stmt.balance': 'ຍອດເງິນ', 'stmt.saving': 'ບັນຊີຝາກປະຢັດ',
+    'stmt.month.may': 'ພຶດສະພາ 2026',
+
+    'news.title': 'ຂ່າວ',
+    'news.1.title': 'ກອງປະຊຸມສາມັນຜູ້ຖືຮຸ້ນ ປະຈຳປີ 2025',
+    'news.1.body': 'ທະນາຄານຮ່ວມພັດທະນາ ມະຫາຊົນ — 29 ເມສາ 2026 ສຳນັກງານໃຫຍ່ ຊັ້ນ 6',
+    'news.2.title': 'ພິທີເຊັນສັນຍາ MoU ກັບ BCEL-KT',
+    'news.2.body': 'ເພີ່ມຄວາມຮ່ວມມືບໍລິການລະຫວ່າງທະນາຄານທົ່ວ ສປປ ລາວ · 06 ເມສາ 2026',
+    'news.3.title': 'JDB ໄດ້ຮັບໃບຍ້ອງຍໍຈາກ ທະນາຄານແຫ່ງ ສປປ ລາວ 2024-2025',
+    'news.3.body': 'BOL ຍ້ອງຍໍ JDB ດ້ານການປະຕິບັດຕາມ ແລະ ນະວັດຕະກຳ',
+
+    'srv.title': 'ບໍລິການ', 'srv.savings': 'ບັນຊີຝາກປະຢັດ', 'srv.fixed': 'ບັນຊີຝາກມີກຳນົດ',
+    'srv.current': 'ບັນຊີຝາກກະແສລາຍວັນ', 'srv.payroll': 'ສິນເຊື່ອເງິນເດືອນ', 'srv.sme': 'ສິນເຊື່ອ SME',
+    'srv.body.savings': 'ໄດ້ດອກເບ້ຍ ພ້ອມຄວາມຍືດຫຍຸ່ນ',
+    'srv.body.fixed': 'ດອກເບ້ຍສູງສຸດ 8.5% ຕໍ່ປີ 12 ເດືອນ',
+    'srv.body.current': 'ສຳລັບທຸລະກິດປະຈຳວັນ',
+    'srv.body.payroll': 'ສິນເຊື່ອພຣີອະນຸມັດ ສຳລັບພະນັກງານ',
+    'srv.body.sme': 'ທຶນໝູນວຽນ ແລະ ສິນຊັບ ສຳລັບ SME',
+
+    'set.title': 'ຕັ້ງຄ່າ',
+    'set.general': 'ຕັ້ງຄ່າທົ່ວໄປ', 'set.security': 'ຄວາມປອດໄພ', 'set.others': 'ອື່ນໆ',
+    'set.language': 'ພາສາ', 'set.theme': 'ຮູບແບບ', 'set.notif': 'ການແຈ້ງເຕືອນ',
+    'set.eslip': 'ບັນທຶກ E-slip ອັດຕະໂນມັດ',
+    'set.bio': 'ສະແກນລາຍນິ້ວ/ໃບໜ້າ', 'set.changepin': 'ປ່ຽນ PIN',
+    'set.hidebal': 'ເຊື່ອງຍອດເງິນ', 'set.mark': 'ປົກປິດເລກບັນຊີ',
+    'set.devices': 'ຈັດການອຸປະກອນ', 'set.txnlimit': 'ວົງເງິນທຸລະກຳ',
+    'set.tnc': 'ຂໍ້ກຳນົດ ແລະ ເງື່ອນໄຂ',
+
+    'oth.title': 'ບໍລິການອື່ນໆ', 'oth.fx': 'ອັດຕາແລກປ່ຽນ', 'oth.ir': 'ອັດຕາດອກເບ້ຍ',
+    'oth.fee': 'ຄ່າທຳນຽມ', 'oth.atm': 'ຕູ້ ATM', 'oth.promo': 'ໂປຣໂມຊັນ',
+
+    'tr.title': 'ໂອນເງິນ', 'tr.from': 'ຈາກບັນຊີ', 'tr.destbank': 'ທະນາຄານປາຍທາງ',
+    'tr.destacc': 'ບັນຊີປາຍທາງ', 'tr.enteracc': 'ໃສ່ເລກບັນຊີ ຫຼື ເບີໂທ',
+    'tr.recent': 'ລ່າສຸດ', 'tr.fav': 'ລາຍການໂປຣດ', 'tr.cancel': 'ຍົກເລີກ', 'tr.next': 'ຕໍ່ໄປ',
+    'tr.searchacc': 'ຄົ້ນຫາເລກບັນຊີລ່າສຸດ',
+
+    'sb.title': 'ເລືອກທະນາຄານ',
+
+    'card.title': 'ຂໍ້ມູນບັດ', 'card.primary': 'JDB Visa Debit', 'card.holder': 'ຜູ້ຖືບັດ',
+    'card.expires': 'ໝົດອາຍຸ', 'card.lock': 'ລ໋ອກບັດ', 'card.unlock': 'ປົດລ໋ອກບັດ',
+    'card.resetpin': 'ປ່ຽນ PIN', 'card.limits': 'ວົງເງິນ', 'card.virtual': 'ບັດເສມືອນ',
+    'card.locked.toast': 'ລ໋ອກບັດແລ້ວ ໃຊ້ບໍ່ໄດ້',
+    'card.unlocked.toast': 'ປົດລ໋ອກບັດແລ້ວ',
+    'card.locked.label': 'ບັດຖືກລ໋ອກ',
+
+    'pwd.title': 'ປ່ຽນລະຫັດຜ່ານ', 'pwd.body': 'ພວກເຮົາຈະສົ່ງ OTP ໄປຍັງເບີໂທທີ່ລົງທະບຽນ',
+    'pwd.phone': 'ເບີໂທລະສັບ', 'pwd.sendcode': 'ສົ່ງ OTP',
+    'pin.title': 'ປ່ຽນ PIN ບັດ', 'pin.body': 'ຕັ້ງ PIN ໃໝ່ 6 ຫຼັກ', 'pin.new': 'PIN ໃໝ່',
+
+    'open.title': 'ເປີດບັນຊີ', 'open.saving': 'ບັນຊີຝາກປະຢັດ', 'open.fixed': 'ບັນຊີຝາກປະຈຳ',
+    'open.saving.body': 'ບໍ່ມີຂັ້ນຕ່ຳ · 0.5% ຕໍ່ປີ',
+    'open.fixed.body': 'ລ໋ອກ 12 ເດືອນ · 8.5% ຕໍ່ປີ',
+
+    'vc.title': 'ເປີດບັດເສມືອນ',
+    'vc.body': 'ບັດເສມືອນທັນທີ ສຳລັບການຊື້ອອນລາຍ ບໍ່ຕ້ອງສົ່ງບັດແທ້',
+    'vc.create': 'ສ້າງບັດເສມືອນ',
+
+    'fz.title': 'ອາຍັດບັນຊີຝາກປະຢັດ',
+    'fz.body': 'ລະງັບການເຄື່ອນໄຫວຂາອອກຂອງບັນຊີຝາກປະຢັດຊົ່ວຄາວ',
+    'fz.confirm': 'ຢືນຢັນອາຍັດ', 'fz.unfreeze': 'ຍົກເລີກອາຍັດ',
+    'fz.frozen.toast': 'ອາຍັດບັນຊີຝາກປະຢັດແລ້ວ',
+    'fz.unfrozen.toast': 'ບັນຊີຝາກປະຢັດໃຊ້ໄດ້',
+
+    'fx.title': 'ອັດຕາແລກປ່ຽນ', 'fx.subtitle': 'ອັບເດດ 15:30 ມື້ນີ້', 'fx.buy': 'ຮັບຊື້', 'fx.sell': 'ຂາຍ',
+
+    'cc.title': 'ສູນບໍລິການ JDB', 'cc.yes': 'JDB YES',
+    'cc.subtitle': 'ພ້ອມໃຫ້ບໍລິການ 24 ຊົ່ວໂມງ',
+    'cc.contact': 'ຕິດຕໍ່ JDB', 'cc.chat': 'ແຊດຂໍ້ຄວາມ', 'cc.ai': 'ເວົ້າກັບ AI Assistant',
+
+    'ai.title': 'ຜູ້ຊ່ວຍ AI',
+    'ai.online': 'Qwen 3.5 · ໄທ + ອັງກິດ + ລາວ · ເວົ້າເຂົ້າ ຕອບເປັນຂໍ້ຄວາມ',
+    'ai.greeting': 'ສະບາຍດີເຈົ້າ! ຂ້ອຍແມ່ນ AI ຂອງ JDB. ມີຫຍັງໃຫ້ຊ່ວຍບໍ່? ເວົ້າ ຫຼື ພິມໄດ້ທັງລາວ ໄທ ຫຼື ອັງກິດ ຂ້ອຍຈະຕອບເປັນຂໍ້ຄວາມ',
+    'ai.trysaying': 'ລອງເວົ້າວ່າ',
+    'ai.michint': 'ແຕະໄມໂຄຣໂຟນແລ້ວເວົ້າ — ຕອບເປັນຂໍ້ຄວາມ',
+    'ai.listening': 'ກຳລັງຟັງ...',
+    'ai.thinking': 'ກຳລັງຄິດ...',
+    'ai.unknown': 'ຟັງບໍ່ຈະແຈ້ງ ລອງເວົ້າວ່າ "ກວດຍອດເງິນ", "ໂອນເງິນ 500,000 ໃຫ້ແມ່", "ລ໋ອກບັດ", "ເປີດບັນຊີ"',
+    'ai.action.opening': 'ກຳລັງເປີດ',
+
+    'voice.idle': 'ພ້ອມໃຊ້ · ກົດໄມໂຄຣໂຟນເພື່ອເວົ້າ',
+    'voice.listening': 'ກຳລັງຟັງ',
+    'voice.thinking': 'ກຳລັງປະມວນຜົນ...',
+    'voice.heard': 'ໄດ້ຍິນ',
+    'voice.nosupport': 'ບຣາວເຊີນີ້ບໍ່ຮອງຮັບ Speech Recognition ໃຊ້ Chrome ຫຼື Edge',
+    'voice.permdenied': 'ປະຕິເສດສິດໄມໂຄຣໂຟນ',
+    'voice.err': 'ຜິດພາດ',
+  }
+};
+
+function t(key) { return STRINGS[state.lang][key] || STRINGS.en[key] || key; }
+function tLang(key, lang) { return STRINGS[lang][key] || STRINGS.en[key] || key; }
+
+// ============= UTILS =============
+function fmt(n) { return n.toLocaleString('en-US'); }
+function fmtAmt(n) {
+  const sign = n < 0 ? '-' : '+';
+  return sign + ' ' + fmt(Math.abs(n));
+}
+function greetingKey() {
+  const h = new Date().getHours();
+  if (h < 12) return 'home.greeting.morning';
+  if (h < 18) return 'home.greeting.afternoon';
+  return 'home.greeting.evening';
+}
+function maskedAcc() {
+  const m = USER.accountNo.split('-');
+  return m[0] + '-' + m[1] + '-' + m[2] + '-XXXX' + m[3].slice(-4);
+}
+
+// ============= NAVIGATION =============
+const screensCache = {};
+function nav(screen, params = {}) {
+  state.screen = screen;
+  state.lastNavParams = params;
+  // Re-render screens (cheap — every screen is built fresh)
+  renderScreens();
+  // Update bnav active
+  document.querySelectorAll('.bnav button').forEach(b => {
+    b.classList.toggle('active', b.dataset.nav === topLevelTab(screen));
+  });
+  // Hide yespay fab unless on home
+  const fab = document.getElementById('yespay-fab');
+  if (fab) fab.style.display = (screen === 'home') ? 'flex' : 'none';
+
+  log(`<span class="nav">→ nav: ${screen}</span>`);
+}
+function topLevelTab(s) {
+  if (['home','statement','cardinfo','histories','transfer','autopay','book','moneygram','lfx','openacc','topup','select-bank','reset-pwd','reset-pin','virtual-card','freeze','call-center','old-chat'].includes(s)) return 'home';
+  return s; // news/services/settings/others
+}
+
+// ============= ICONS (line, stroke white) =============
+const ICONS = {
+  statement: `<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><circle cx="12" cy="10" r="2.5"/><path d="M9 16h6"/><path d="M15.5 20l3-3"/></svg>`,
+  cardinfo: `<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="15" height="12" rx="2"/><rect x="6" y="9" width="15" height="12" rx="2"/><path d="M6 13h15"/></svg>`,
+  histories: `<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/><path d="M12 8v4l3 2"/></svg>`,
+  transfer: `<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="14" height="10" rx="1.5"/><text x="10" y="14" font-size="6" font-weight="700" fill="currentColor" stroke="none" text-anchor="middle">₭</text><path d="M17 9l4 3-4 3"/></svg>`,
+  autopay: `<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 9h18"/><path d="M8 3v4M16 3v4"/><path d="M15 14a3 3 0 1 1-3-3"/><path d="M15 11v3h-3"/></svg>`,
+  book: `<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="3" width="12" height="18" rx="2"/><path d="M9 7h6M9 11h6M9 15h4"/><circle cx="9" cy="19" r=".5" fill="currentColor"/><circle cx="15" cy="19" r=".5" fill="currentColor"/></svg>`,
+  moneygram: `<svg width="32" height="32" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="11" fill="#dc2626"/><path d="M7 14 L13 7 M13 7 L13 11 M13 7 L9 7" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  lfx: `<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5 L9 5 L9 19"/><path d="M9 12 L13 12"/><path d="M15 5 L21 19"/><path d="M15 19 L21 5"/></svg>`,
+  openacc: `<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><text x="12" y="16" font-size="8" font-weight="700" fill="currentColor" stroke="none" text-anchor="middle">₭</text><path d="M12 3v3M9 5l3-2 3 2"/></svg>`,
+  topup: `<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2"/><text x="12" y="14" font-size="7" font-weight="700" fill="currentColor" stroke="none" text-anchor="middle">₭</text><path d="M12 17v3M10.5 19l1.5-1.5 1.5 1.5"/></svg>`,
+};
+
+// ============= RENDER: SCREENS =============
+function renderScreens() {
+  const c = document.getElementById('screens-container');
+  c.innerHTML = '';
+  const screen = state.screen;
+  if (screen === 'home')          c.innerHTML = renderHome();
+  else if (screen === 'news')     c.innerHTML = renderNews();
+  else if (screen === 'services') c.innerHTML = renderServices();
+  else if (screen === 'settings') c.innerHTML = renderSettings();
+  else if (screen === 'others')   c.innerHTML = renderOthers();
+  else if (screen === 'statement')c.innerHTML = renderStatement();
+  else if (screen === 'cardinfo') c.innerHTML = renderCardInfo();
+  else if (screen === 'histories')c.innerHTML = renderHistories();
+  else if (screen === 'transfer') c.innerHTML = renderTransfer();
+  else if (screen === 'select-bank') c.innerHTML = renderSelectBank();
+  else if (screen === 'openacc')  c.innerHTML = renderOpenAccount();
+  else if (screen === 'topup')    c.innerHTML = renderTopUp();
+  else if (screen === 'autopay')  c.innerHTML = renderAutoPay();
+  else if (screen === 'reset-pwd')c.innerHTML = renderResetPwd();
+  else if (screen === 'reset-pin')c.innerHTML = renderResetPin();
+  else if (screen === 'virtual-card') c.innerHTML = renderVirtualCard();
+  else if (screen === 'freeze')   c.innerHTML = renderFreeze();
+  else if (screen === 'fx')       c.innerHTML = renderFX();
+  else if (screen === 'call-center') c.innerHTML = renderCallCenter();
+  else if (screen === 'old-chat') c.innerHTML = renderOldChat();
+  else c.innerHTML = `<div class="screen active flex items-center justify-center text-white">${screen}</div>`;
+}
+
+// ============= HOME (BANKING) =============
+function renderHome() {
+  const userName = USER.name[state.lang];
+  const bal = state.balanceVisible ? `${fmt(USER.balance)}.00` : '* * * *';
+  return `
+    <div class="screen active flex-col">
+      <div class="jdb-header pt-1 pb-4 px-5">
+        <div class="flex items-center gap-3 mb-3">
+          <div class="lotus-logo w-12 h-12"><svg width="32" height="32"><use href="#ic-lotus"/></svg></div>
+          <div class="flex-1">
+            <div class="text-[10px] font-bold tracking-widest opacity-80">${t(greetingKey())}</div>
+            <div class="text-[15px] font-bold leading-tight">${userName}</div>
+            <div class="flex items-center gap-1 mt-0.5 text-[10px] text-emerald-300">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+              <span>${t('home.verified')}</span>
+            </div>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button onclick="nav('call-center')" class="w-9 h-9 rounded-full bg-white/12 flex items-center justify-center" title="AI / CS">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 18 0v6a3 3 0 0 1-3 3h-1a1 1 0 0 1-1-1v-5a1 1 0 0 1 1-1h4"/><path d="M3 12v6a3 3 0 0 0 3 3h1a1 1 0 0 0 1-1v-5a1 1 0 0 0-1-1H3"/></svg>
+            </button>
+            <button class="w-9 h-9 rounded-full bg-white/12 flex items-center justify-center relative">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16v12H5.5L4 18z"/></svg>
+              <span class="absolute -top-0.5 -right-0.5 min-w-[14px] h-3.5 px-1 rounded-full bg-jdb-red text-white text-[8px] font-bold flex items-center justify-center border border-jdb-blue-deep">2</span>
+            </button>
+            <button class="w-9 h-9 rounded-full bg-white/12 flex items-center justify-center relative">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10 21a2 2 0 0 0 4 0"/></svg>
+              <span class="absolute -top-0.5 -right-0.5 min-w-[14px] h-3.5 px-1 rounded-full bg-jdb-red text-white text-[8px] font-bold flex items-center justify-center border border-jdb-blue-deep">3</span>
+            </button>
+            <button class="w-9 h-9 rounded-full bg-white/12 flex items-center justify-center">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v10"/><path d="M5.6 5.6a9 9 0 1 0 12.8 0"/></svg>
+            </button>
+          </div>
+        </div>
+        <button onclick="toggleBalance()" class="bg-black/60 text-white rounded-full px-4 py-2 text-[12px] font-semibold flex items-center gap-2 ml-auto">
+          <span>${state.balanceVisible ? bal + ' LAK' : t('home.showbalance')}</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+      </div>
+
+      <div class="screen-body bg-black">
+        <div class="section-hdr text-white">${t('home.financial')}</div>
+        <div class="grid grid-cols-3 gap-2 p-3">
+          ${tileHTML('statement',  'tile.statement',  'statement')}
+          ${tileHTML('cardinfo',   'tile.cardinfo',   'cardinfo')}
+          ${tileHTML('histories',  'tile.histories',  'histories')}
+          ${tileHTML('transfer',   'tile.transfer',   'transfer', 'tile.popular')}
+          ${tileHTML('autopay',    'tile.autopay',    'autopay')}
+          ${tileHTML('book',       'tile.book',       'book')}
+          ${tileHTML('moneygram',  'tile.moneygram',  'moneygram')}
+          ${tileHTML('lfx',        'tile.lfx',        'lfx')}
+          ${tileHTML('openacc',    'tile.openacc',    'openacc', 'tile.new')}
+          ${tileHTML('topup',      'tile.topup',      'topup', 'tile.new')}
+        </div>
+      </div>
+
+      <button id="yespay-fab" class="yespay-fab"><span>yes<br>pay</span></button>
+    </div>`;
+}
+function tileHTML(action, labelKey, iconKey, badgeKey) {
+  return `
+    <button class="tile" onclick="handleTile('${action}')">
+      ${badgeKey ? `<span class="badge-tag">${t(badgeKey).toUpperCase()}</span>` : ''}
+      <div class="tile-ic">${ICONS[iconKey]}</div>
+      <div class="tile-label">${t(labelKey)}</div>
+    </button>`;
+}
+function handleTile(action) {
+  if (action === 'statement')      nav('statement');
+  else if (action === 'cardinfo')  nav('cardinfo');
+  else if (action === 'histories') nav('histories');
+  else if (action === 'transfer')  nav('transfer');
+  else if (action === 'autopay')   nav('autopay');
+  else if (action === 'book')      showToast('Coming soon');
+  else if (action === 'moneygram') showToast('Moneygram service · contact JDB');
+  else if (action === 'lfx')       showToast('Lao Foreign Exchange · external link');
+  else if (action === 'openacc')   nav('openacc');
+  else if (action === 'topup')     nav('topup');
+}
+function toggleBalance() {
+  state.balanceVisible = !state.balanceVisible;
+  renderScreens();
+}
+
+// ============= NEWS =============
+function renderNews() {
+  return `
+    <div class="screen active flex-col">
+      <div class="jdb-header pt-3 pb-3 px-5"><div class="text-center font-bold text-[16px]">${t('news.title')}</div></div>
+      <div class="screen-body">
+        ${newsCard('1', '#1d4ed8', '📋 AGM 2025')}
+        ${newsCard('2', '#7c3aed', '🤝 MoU BCEL-KT')}
+        ${newsCard('3', '#dc2626', '🏆 BOL Award')}
+      </div>
+    </div>`;
+}
+function newsCard(n, color, emoji) {
+  return `
+    <div class="border-b border-white/8">
+      <div class="aspect-[16/9] bg-gradient-to-br flex items-center justify-center text-white text-3xl font-bold" style="background: linear-gradient(135deg, ${color}, #0f172a);">${emoji}</div>
+      <div class="p-4">
+        <div class="text-[14px] font-bold text-white mb-1">${t('news.'+n+'.title')}</div>
+        <div class="text-[12px] text-slate-400 leading-snug">${t('news.'+n+'.body')}</div>
+      </div>
+    </div>`;
+}
+
+// ============= SERVICES =============
+function renderServices() {
+  const items = [
+    { key: 'savings', color: '#0ea5e9', emoji: '🐷' },
+    { key: 'fixed',   color: '#1d4ed8', emoji: '📈' },
+    { key: 'current', color: '#7c3aed', emoji: '💼' },
+    { key: 'payroll', color: '#059669', emoji: '👔' },
+    { key: 'sme',     color: '#b45309', emoji: '🏢' },
+  ];
+  return `
+    <div class="screen active flex-col">
+      <div class="jdb-header pt-3 pb-3 px-5"><div class="text-center font-bold text-[16px]">${t('srv.title')}</div></div>
+      <div class="screen-body">
+        ${items.map(it => `
+          <div class="border-b border-white/8">
+            <div class="aspect-[16/7] flex items-center justify-end px-6 text-white font-bold text-[18px]" style="background: linear-gradient(135deg, ${it.color}, #0f172a);">
+              <div class="text-right"><div class="text-3xl mb-1">${it.emoji}</div><div>${t('srv.'+it.key)}</div></div>
+            </div>
+            <div class="p-3 text-[12px] text-slate-400">${t('srv.body.'+it.key)}</div>
+          </div>`).join('')}
+      </div>
+    </div>`;
+}
+
+// ============= SETTINGS =============
+function renderSettings() {
+  return `
+    <div class="screen active flex-col">
+      <div class="jdb-header pt-3 pb-3 px-5"><div class="text-center font-bold text-[16px]">${t('set.title')}</div></div>
+      <div class="screen-body">
+        <div class="section-hdr">${t('set.general')}</div>
+        ${listLink(t('set.language'), 'lang-' + state.lang.toUpperCase())}
+        ${listLink(t('set.theme'), 'Dark')}
+        ${listLink(t('set.notif'), '')}
+        ${listToggle(t('set.eslip'), true, "toggleSetting(this,'eslip')")}
+        <div class="section-hdr">${t('set.security')}</div>
+        ${listToggle(t('set.bio'), false, "toggleSetting(this,'bio')")}
+        ${listLink(t('set.changepin'), '', "nav('reset-pin')")}
+        ${listToggle(t('set.hidebal'), !state.balanceVisible, "toggleSetting(this,'hidebal')")}
+        ${listToggle(t('set.mark'), false, "toggleSetting(this,'mark')")}
+        ${listLink(t('set.devices'), '')}
+        ${listLink(t('set.txnlimit'), '')}
+        <div class="section-hdr">${t('set.others')}</div>
+        ${listLink(t('set.tnc'), '')}
+      </div>
+    </div>`;
+}
+function listLink(label, right, onclick) {
+  return `<div class="list-item" ${onclick?`onclick="${onclick}"`:''}>
+    <div class="flex-1 text-[13px] text-white">${label}</div>
+    ${right?`<div class="text-[12px] text-slate-400">${right}</div>`:''}
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-slate-500"><polyline points="9 18 15 12 9 6"/></svg>
+  </div>`;
+}
+function listToggle(label, on, onclick) {
+  return `<div class="list-item">
+    <div class="flex-1 text-[13px] text-white">${label}</div>
+    <div class="toggle ${on?'on':''}" onclick="${onclick}"></div>
+  </div>`;
+}
+function toggleSetting(el, key) {
+  el.classList.toggle('on');
+  if (key === 'hidebal') { state.balanceVisible = !el.classList.contains('on'); }
+}
+
+// ============= OTHERS =============
+function renderOthers() {
+  const items = [
+    { key: 'fx',    color: '#10b981', emoji: '💱', onclick: "nav('fx')" },
+    { key: 'ir',    color: '#1d4ed8', emoji: '📊', onclick: '' },
+    { key: 'fee',   color: '#7c3aed', emoji: '🧮', onclick: '' },
+    { key: 'atm',   color: '#0ea5e9', emoji: '🏧', onclick: '' },
+    { key: 'promo', color: '#dc2626', emoji: '🎁', onclick: '' },
+  ];
+  return `
+    <div class="screen active flex-col">
+      <div class="jdb-header pt-3 pb-3 px-5"><div class="text-center font-bold text-[16px]">${t('oth.title')}</div></div>
+      <div class="screen-body">
+        ${items.map(it => `
+          <div class="border-b border-white/8 cursor-pointer" ${it.onclick?`onclick="${it.onclick}"`:''}>
+            <div class="aspect-[16/6] flex items-center px-6 text-white" style="background: linear-gradient(135deg, ${it.color}, #0f172a);">
+              <div class="text-3xl mr-3">${it.emoji}</div>
+              <div class="font-bold text-[16px]">${t('oth.'+it.key)}</div>
+            </div>
+          </div>`).join('')}
+      </div>
+    </div>`;
+}
+
+// ============= STATEMENT =============
+function renderStatement() {
+  return `
+    <div class="screen active flex-col">
+      <div class="jdb-header pt-3 pb-4 px-5 relative">
+        <button onclick="nav('home')" class="absolute left-3 top-3 text-white"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></button>
+        <div class="text-center font-bold text-[16px] mb-3">${t('stmt.title')}</div>
+        <div class="text-[11px] space-y-1">
+          <div class="flex justify-between"><span>${t('stmt.acctype')}:</span><span>${t('stmt.saving')}</span></div>
+          <div class="flex justify-between"><span>${t('stmt.accno')}:</span><span class="num">${USER.accountNo}</span></div>
+          <div class="flex justify-between font-bold"><span>${t('stmt.balance')}:</span><span class="num text-jdb-gold">${fmt(USER.balance)}.00 LAK</span></div>
+        </div>
+      </div>
+      <div class="screen-body">
+        <div class="section-hdr">${t('stmt.month.may')}</div>
+        ${TRANSACTIONS.map(tx => `
+          <div class="px-4 py-3 border-b border-white/6">
+            <div class="text-[13px] font-bold text-white">${tx.label}</div>
+            <div class="text-[10px] text-slate-400 num mt-0.5">${tx.dt}</div>
+            <div class="num text-[15px] font-bold mt-1 ${tx.amount<0?'text-red-400':'text-emerald-400'}">${fmtAmt(tx.amount)}</div>
+          </div>`).join('')}
+      </div>
+    </div>`;
+}
+
+// ============= CARD INFO =============
+function renderCardInfo() {
+  return `
+    <div class="screen active flex-col">
+      <div class="jdb-header pt-3 pb-3 px-5 relative">
+        <button onclick="nav('home')" class="absolute left-3 top-3 text-white"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></button>
+        <div class="text-center font-bold text-[16px]">${t('card.title')}</div>
+      </div>
+      <div class="screen-body p-4">
+        <div id="card-visual" class="card-visual h-[200px] mb-4 relative">
+          <div class="flex justify-between mb-2">
+            <div><div class="text-[10px] opacity-80">JDB VISA DEBIT</div><div class="text-[10px] opacity-60">${t('card.primary')}</div></div>
+            <div class="text-[14px] font-bold italic">VISA</div>
+          </div>
+          <div class="flex items-center gap-3 my-4">
+            <div class="w-9 h-7 rounded bg-gradient-to-br from-amber-300 to-amber-600"></div>
+            <svg width="20" height="18" viewBox="0 0 20 20" fill="none"><path d="M3 5a9 9 0 0 1 0 10" stroke="white" stroke-width="1.5"/><path d="M6.5 7.5a5 5 0 0 1 0 5" stroke="white" stroke-width="1.5"/></svg>
+          </div>
+          <div class="num text-[15px] font-semibold tracking-[2.5px]">4521 •••• •••• 0420</div>
+          <div class="flex gap-6 mt-3 text-[9px]">
+            <div><div class="opacity-60">${t('card.holder')}</div><div class="font-bold text-[10px]">PATCHARIDA T.</div></div>
+            <div><div class="opacity-60">${t('card.expires')}</div><div class="font-bold text-[10px] num">08 / 28</div></div>
+          </div>
+          ${state.cardLocked ? `
+            <div class="absolute inset-0 rounded-2xl flex flex-col items-center justify-center" style="background:rgba(0,0,0,.55);backdrop-filter:blur(2px);">
+              <div class="w-14 h-14 rounded-full bg-white/15 border-2 border-white/40 flex items-center justify-center mb-2"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>
+              <div class="text-[11px] font-bold text-white tracking-widest">${t('card.locked.label')}</div>
+            </div>` : ''}
+        </div>
+
+        <div class="grid grid-cols-4 gap-2">
+          <button id="card-lock-btn" onclick="toggleCardLock()" class="tile">
+            <div class="tile-ic ${state.cardLocked?'text-amber-400':'text-jdb-red'}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/>${state.cardLocked?'<path d="M7 11V7a5 5 0 0 1 9.9-1"/>':'<path d="M7 11V7a5 5 0 0 1 10 0v4"/>'}</svg></div>
+            <div class="tile-label">${state.cardLocked?t('card.unlock'):t('card.lock')}</div>
+          </button>
+          <button id="card-pin-btn" onclick="nav('reset-pin')" class="tile">
+            <div class="tile-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/><circle cx="12" cy="16" r="1.2" fill="currentColor"/></svg></div>
+            <div class="tile-label">${t('card.resetpin')}</div>
+          </button>
+          <button class="tile">
+            <div class="tile-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
+            <div class="tile-label">${t('card.limits')}</div>
+          </button>
+          <button id="card-vc-btn" onclick="nav('virtual-card')" class="tile">
+            <div class="tile-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18"/></svg></div>
+            <div class="tile-label">${t('card.virtual')}</div>
+          </button>
+        </div>
+      </div>
+    </div>`;
+}
+function toggleCardLock() {
+  state.cardLocked = !state.cardLocked;
+  showToast(t(state.cardLocked?'card.locked.toast':'card.unlocked.toast'));
+  renderScreens();
+}
+
+// ============= TRANSFER =============
+function renderTransfer() {
+  const p = state.lastNavParams || {};
+  const destBank = state.selectedBank || BANKS[0];
+  const prefAmt = p.amount ? fmt(p.amount) : '';
+  const prefAcc = p.recipientHint || '';
+  return `
+    <div class="screen active flex-col">
+      <div class="jdb-header pt-3 pb-4 px-5 relative">
+        <button onclick="nav('home')" class="absolute left-3 top-3 text-white"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></button>
+        <div class="text-[11px] absolute top-3 left-12 text-white/60">${t('tr.from')}</div>
+        <div class="text-center font-bold text-[16px]">${t('tr.title')}</div>
+        <div class="flex items-center gap-2 mt-3 text-[12px]">
+          <div class="w-10 h-10 rounded-full bg-white/15 flex items-center justify-center"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 12a4 4 0 1 0-4-4 4 4 0 0 0 4 4zm0 2c-3 0-8 1.5-8 4.5V20h16v-1.5c0-3-5-4.5-8-4.5z"/></svg></div>
+          <div class="flex-1">
+            <div class="font-bold leading-tight">${USER.name[state.lang]}</div>
+            <div class="num opacity-80">${USER.accountNo}</div>
+            <div class="num font-bold text-jdb-gold">${fmt(USER.balance)}.00 LAK</div>
+          </div>
+        </div>
+      </div>
+      <div class="screen-body p-4">
+        <div class="text-[12px] font-bold text-white mb-2">${t('tr.destbank')}</div>
+        <button id="transfer-bank-btn" onclick="nav('select-bank')" class="w-full bg-jdb-blue/30 border border-jdb-blue rounded-xl p-3 flex items-center gap-3 mb-4">
+          <div class="bank-logo" style="background:${destBank.color};">${destBank.mono}</div>
+          <div class="flex-1 text-left text-[12px] font-bold text-white">${destBank.name}</div>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+
+        <div class="text-[12px] font-bold text-white mb-2">${t('tr.destacc')}</div>
+        <div id="transfer-acc-row" class="flex items-center gap-2 mb-3">
+          <input id="dest-acc" placeholder="${t('tr.enteracc')}" value="${prefAcc}" class="flex-1 bg-transparent border-b border-white/30 py-2 text-[14px] text-white num placeholder:text-slate-500 focus:outline-none focus:border-white">
+          <button class="w-9 h-9 rounded-full bg-white/8 flex items-center justify-center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 11h-6M19 8v6"/></svg></button>
+        </div>
+
+        ${prefAmt ? `<div id="transfer-amt-row" class="bg-amber-500/10 border border-amber-500/30 rounded-xl p-3 mb-3">
+          <div class="text-[10px] text-amber-400 font-bold tracking-wider mb-1">AMOUNT (pre-filled by AI)</div>
+          <div class="num text-2xl font-bold text-jdb-gold">${prefAmt} <span class="text-[12px]">LAK</span></div>
+        </div>`:''}
+
+        <div class="flex gap-3 mb-4">
+          <button class="flex-1 py-2 text-[12px] font-bold text-white border-b-2 border-white">${t('tr.recent')}</button>
+          <button class="flex-1 py-2 text-[12px] font-bold text-white/50 border-b-2 border-transparent">${t('tr.fav')}</button>
+        </div>
+        <div class="text-center text-slate-500 text-[12px] py-6">— ${t('tr.searchacc')} —</div>
+
+        <div class="flex gap-2 mt-4">
+          <button class="flex-1 py-3 border border-red-500/40 text-red-400 rounded-xl text-[13px] font-bold flex items-center justify-center gap-2"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg> ${t('tr.cancel')}</button>
+          <button class="flex-1 py-3 bg-jdb-blue rounded-xl text-[13px] font-bold flex items-center justify-center gap-2">${t('tr.next')} <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg></button>
+        </div>
+      </div>
+    </div>`;
+}
+
+// ============= SELECT BANK =============
+function renderSelectBank() {
+  return `
+    <div class="screen active flex-col">
+      <div class="jdb-header pt-3 pb-3 px-5 relative">
+        <button onclick="nav('transfer')" class="absolute left-3 top-3 text-white"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></button>
+        <div class="text-center font-bold text-[16px]">${t('sb.title')}</div>
+      </div>
+      <div class="screen-body p-3">
+        ${BANKS.map(b => `
+          <button onclick="pickBank('${b.code}')" class="w-full bg-white/3 hover:bg-white/8 border border-white/8 rounded-xl p-3 mb-2 flex items-center gap-3 text-left">
+            <div class="bank-logo" style="background:${b.color};">${b.mono}</div>
+            <div class="flex-1 text-[12px] font-bold text-white">${b.name}</div>
+          </button>`).join('')}
+      </div>
+    </div>`;
+}
+function pickBank(code) {
+  state.selectedBank = BANKS.find(b => b.code === code);
+  nav('transfer', state.lastNavParams);
+}
+
+// ============= OPEN ACCOUNT =============
+function renderOpenAccount() {
+  return `
+    <div class="screen active flex-col">
+      <div class="jdb-header pt-3 pb-3 px-5 relative">
+        <button onclick="nav('home')" class="absolute left-3 top-3 text-white"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></button>
+        <div class="text-center font-bold text-[16px]">${t('open.title')}</div>
+      </div>
+      <div class="screen-body p-4 space-y-3">
+        <div class="text-[11px] text-slate-400 mb-2">Choose the right account for your goals. You can open in just 60 seconds.</div>
+
+        <!-- Saving Account -->
+        <button id="saving-account-card" class="w-full bg-white/3 border border-white/15 rounded-2xl p-4 text-left transition hover:border-jdb-blue/50">
+          <div class="card-visual h-20 mb-3">
+            <div class="flex justify-between items-start">
+              <div><div class="text-[8px] opacity-80 tracking-widest">JDB SAVINGS</div><div class="text-[11px] mt-0.5 font-bold">Saving Account</div></div>
+              <svg width="20" height="20"><use href="#ic-lotus"/></svg>
+            </div>
+            <div class="num text-[11px] mt-2 opacity-70">•••• •••• •••• ••••</div>
+          </div>
+          <div class="flex items-center justify-between mb-2">
+            <div class="text-[14px] font-bold text-white">${t('open.saving')}</div>
+            <div class="text-[14px] font-extrabold text-jdb-gold">0.5% <span class="text-[10px] font-bold opacity-80">p.a.</span></div>
+          </div>
+          <div class="text-[11px] text-slate-400 mb-3">${t('open.saving.body')}</div>
+          <div class="flex flex-wrap gap-1.5">
+            <span class="chip-pill">No min balance</span>
+            <span class="chip-pill">Unlimited withdrawals</span>
+            <span class="chip-pill">Free ATM</span>
+          </div>
+        </button>
+
+        <!-- Fixed Deposit (recommended) -->
+        <button class="w-full bg-gradient-to-br from-amber-500/10 to-amber-700/5 border border-amber-500/40 rounded-2xl p-4 text-left ring-1 ring-amber-500/30 relative" id="fixed-deposit-card">
+          <span class="absolute -top-2 right-4 bg-amber-500 text-jdb-blue-deep text-[9px] font-extrabold px-2 py-1 rounded-full tracking-wider">⭐ RECOMMENDED</span>
+          <div class="card-visual h-20 mb-3" style="background:linear-gradient(135deg,#b45309 0%,#d97706 50%,#fbbf24 100%);">
+            <div class="flex justify-between items-start">
+              <div><div class="text-[8px] opacity-80 tracking-widest">JDB FIXED DEPOSIT</div><div class="text-[11px] mt-0.5 font-bold">Highest Interest</div></div>
+              <svg width="20" height="20"><use href="#ic-lotus"/></svg>
+            </div>
+            <div class="text-[16px] font-extrabold mt-2">8.5% <span class="text-[10px] font-bold opacity-80">p.a.</span></div>
+          </div>
+          <div class="flex items-center justify-between mb-2">
+            <div class="text-[14px] font-bold text-white">${t('open.fixed')}</div>
+            <div class="text-[14px] font-extrabold text-jdb-gold">8.5% <span class="text-[10px] font-bold opacity-80">p.a.</span></div>
+          </div>
+          <div class="text-[11px] text-slate-400 mb-3">${t('open.fixed.body')}</div>
+          <div class="flex flex-wrap gap-1.5">
+            <span class="chip-pill">Lock 12 months</span>
+            <span class="chip-pill">Min 5,000,000 LAK</span>
+            <span class="chip-pill">Auto-renew option</span>
+          </div>
+          <div class="mt-3 pt-3 border-t border-white/8">
+            <div class="text-[10px] text-slate-400">Example: deposit <b class="text-white num">10,000,000</b> LAK → earn <b class="text-emerald-400 num">850,000</b> LAK after 12 months</div>
+          </div>
+        </button>
+
+        <!-- Help -->
+        <div class="mt-3 bg-jdb-blue/10 border border-jdb-blue/20 rounded-xl p-3 flex items-start gap-2">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#3b82f6" stroke-width="2" class="flex-shrink-0 mt-0.5"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><circle cx="12" cy="17" r="0.5" fill="#3b82f6"/></svg>
+          <div class="text-[10.5px] text-blue-200 leading-relaxed">Need help choosing? <span class="text-jdb-gold font-bold">Talk to AI Assistant</span> or call 1499</div>
+        </div>
+      </div>
+    </div>`;
+}
+
+// ============= TOP UP =============
+function renderTopUp() {
+  const operators = [
+    { code: 'unitel', name: 'Unitel',  color: '#fbbf24', text: 'U' },
+    { code: 'etl',    name: 'ETL',     color: '#0ea5e9', text: 'E' },
+    { code: 'tplus',  name: 'TPlus',   color: '#dc2626', text: 'T' },
+    { code: 'best',   name: 'Best',    color: '#10b981', text: 'B' },
+  ];
+  const amounts = [10000, 20000, 50000, 100000, 200000, 500000];
+  return `
+    <div class="screen active flex-col">
+      <div class="jdb-header pt-3 pb-3 px-5 relative">
+        <button onclick="nav('home')" class="absolute left-3 top-3 text-white"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></button>
+        <div class="text-center font-bold text-[16px]">${t('tile.topup')}</div>
+      </div>
+      <div class="screen-body p-4 space-y-5">
+        <!-- Phone number -->
+        <div>
+          <div class="text-[11px] font-bold text-slate-400 mb-2 tracking-wider uppercase">Phone Number</div>
+          <div class="flex items-center gap-2 bg-white/5 border border-white/10 rounded-xl px-4 py-3">
+            <span class="text-[14px] font-bold text-jdb-gold num">+856</span>
+            <span class="text-slate-500">|</span>
+            <input class="flex-1 bg-transparent text-[14px] font-bold text-white num focus:outline-none" value="20 5567 8901" />
+            <button class="w-9 h-9 rounded-full bg-white/8 flex items-center justify-center text-slate-300"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></button>
+          </div>
+          <div class="text-[10px] text-slate-500 mt-1">My number · saved contact</div>
+        </div>
+
+        <!-- Operator -->
+        <div>
+          <div class="text-[11px] font-bold text-slate-400 mb-2 tracking-wider uppercase">Operator</div>
+          <div class="grid grid-cols-4 gap-2">
+            ${operators.map((op, i) => `
+              <button class="flex flex-col items-center gap-1 p-2.5 rounded-xl border ${i === 0 ? 'border-jdb-blue bg-jdb-blue/15' : 'border-white/10 bg-white/3'}">
+                <div class="w-9 h-9 rounded-full flex items-center justify-center text-white font-black text-[14px]" style="background:${op.color};">${op.text}</div>
+                <div class="text-[10px] font-bold ${i === 0 ? 'text-white' : 'text-slate-400'}">${op.name}</div>
+              </button>
+            `).join('')}
+          </div>
+        </div>
+
+        <!-- Amount -->
+        <div>
+          <div class="text-[11px] font-bold text-slate-400 mb-2 tracking-wider uppercase">Amount (LAK)</div>
+          <div class="grid grid-cols-3 gap-2 mb-2">
+            ${amounts.map((amt, i) => `
+              <button class="py-3 rounded-xl border ${i === 2 ? 'border-jdb-blue bg-jdb-blue/15 text-white' : 'border-white/10 bg-white/3 text-slate-300'} text-[14px] font-bold num">${(amt/1000).toLocaleString()}K</button>
+            `).join('')}
+          </div>
+          <button class="w-full py-3 rounded-xl border border-white/15 bg-white/3 text-[13px] text-slate-400 flex items-center justify-center gap-2"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Custom amount</button>
+        </div>
+
+        <!-- From account -->
+        <div>
+          <div class="text-[11px] font-bold text-slate-400 mb-2 tracking-wider uppercase">From</div>
+          <div class="flex items-center gap-3 bg-white/3 border border-white/10 rounded-xl p-3">
+            <div class="bank-logo" style="background:#1d4ed8;">J</div>
+            <div class="flex-1">
+              <div class="text-[13px] font-bold text-white">${t('stmt.saving')}</div>
+              <div class="text-[10px] text-slate-400 num">••••${USER.accountNo.slice(-4)} · ${fmt(USER.balance)} LAK</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Summary + Confirm -->
+        <div class="bg-jdb-gold/10 border border-jdb-gold/30 rounded-xl p-3 mt-2">
+          <div class="flex justify-between items-baseline">
+            <span class="text-[12px] text-slate-300">Total</span>
+            <span class="num text-[20px] font-bold text-jdb-gold">50,000 LAK</span>
+          </div>
+          <div class="text-[10px] text-slate-400 mt-0.5">Fee: FREE · No expiration</div>
+        </div>
+        <button class="w-full py-3.5 bg-gradient-to-r from-jdb-blue to-jdb-blue-deep rounded-xl text-[14px] font-bold text-white">Top Up Now</button>
+      </div>
+    </div>`;
+}
+
+// ============= AUTOPAY =============
+function renderAutoPay() {
+  const subs = [
+    { name: 'Electricite du Laos', cat: 'Electricity', icon: '⚡', color: '#fbbf24', amt: 145200, next: 'Jun 10, 2026', active: true },
+    { name: 'Lao Telecom Fiber', cat: 'Internet',     icon: '🌐', color: '#0ea5e9', amt:  85000, next: 'Jun 15, 2026', active: true },
+    { name: 'NamPaPa Water',     cat: 'Water',        icon: '💧', color: '#3b82f6', amt:  38500, next: 'Jun 18, 2026', active: true },
+    { name: 'Lao Insurance Co.', cat: 'Insurance',    icon: '🛡️', color: '#7c3aed', amt: 250000, next: 'Jul 01, 2026', active: false },
+  ];
+  const totalMonthly = subs.filter(s => s.active).reduce((sum, s) => sum + s.amt, 0);
+  return `
+    <div class="screen active flex-col">
+      <div class="jdb-header pt-3 pb-3 px-5 relative">
+        <button onclick="nav('home')" class="absolute left-3 top-3 text-white"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></button>
+        <div class="text-center font-bold text-[16px]">${t('tile.autopay')}</div>
+      </div>
+      <div class="screen-body">
+        <!-- Summary card -->
+        <div class="mx-4 mt-4 mb-3 rounded-2xl overflow-hidden" style="background:linear-gradient(135deg,#1e40af 0%,#1d4ed8 50%,#1e3a8a 100%);">
+          <div class="p-4">
+            <div class="text-[10px] font-bold tracking-widest text-white/70 mb-1">MONTHLY AUTO-PAY TOTAL</div>
+            <div class="flex items-baseline gap-2">
+              <span class="text-[28px] font-extrabold text-white num">${fmt(totalMonthly)}</span>
+              <span class="text-[12px] font-bold text-jdb-gold">LAK</span>
+            </div>
+            <div class="text-[11px] text-white/70 mt-1">${subs.filter(s=>s.active).length} active subscriptions · 1 paused</div>
+          </div>
+        </div>
+
+        <!-- Subscriptions list -->
+        <div class="section-hdr">ACTIVE SUBSCRIPTIONS</div>
+        ${subs.map(s => `
+          <div class="px-4 py-3 border-b border-white/6 flex items-center gap-3 ${!s.active ? 'opacity-50' : ''}">
+            <div class="w-11 h-11 rounded-xl flex items-center justify-center text-xl" style="background:${s.color}25;">${s.icon}</div>
+            <div class="flex-1 min-w-0">
+              <div class="text-[13px] font-bold text-white truncate">${s.name}</div>
+              <div class="text-[10px] text-slate-400">${s.cat} · Next ${s.next}</div>
+            </div>
+            <div class="text-right">
+              <div class="num text-[13px] font-bold text-white">${fmt(s.amt)}</div>
+              <div class="text-[9px] text-slate-500">LAK / month</div>
+            </div>
+            <div class="toggle ${s.active?'on':''} ml-2" style="pointer-events:none"></div>
+          </div>
+        `).join('')}
+
+        <!-- Add new -->
+        <button class="mx-4 mt-4 mb-2 w-[calc(100%-2rem)] py-3 border-2 border-dashed border-white/15 rounded-xl text-[13px] font-bold text-jdb-gold flex items-center justify-center gap-2 hover:border-jdb-gold hover:bg-jdb-gold/5 transition">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Add new Auto Pay
+        </button>
+        <div class="text-center text-[10px] text-slate-500 mt-2 px-4">Payments are processed 3 days before due date. Failed payments will retry once.</div>
+      </div>
+    </div>`;
+}
+
+// ============= RESET PASSWORD =============
+function renderResetPwd() {
+  return `
+    <div class="screen active flex-col">
+      <div class="jdb-header pt-3 pb-3 px-5 relative">
+        <button onclick="nav('settings')" class="absolute left-3 top-3 text-white"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></button>
+        <div class="text-center font-bold text-[16px]">${t('pwd.title')}</div>
+      </div>
+      <div class="screen-body p-5">
+        <!-- Step progress -->
+        <div class="flex items-center gap-2 mb-6">
+          <div class="flex-1 flex items-center gap-2">
+            <div class="w-6 h-6 rounded-full bg-jdb-blue flex items-center justify-center text-[10px] font-bold text-white">1</div>
+            <span class="text-[10px] font-bold text-white">Verify</span>
+          </div>
+          <div class="flex-1 h-0.5 bg-white/15"></div>
+          <div class="flex-1 flex items-center gap-2">
+            <div class="w-6 h-6 rounded-full bg-white/10 flex items-center justify-center text-[10px] font-bold text-slate-500">2</div>
+            <span class="text-[10px] font-bold text-slate-500">New password</span>
+          </div>
+          <div class="flex-1 h-0.5 bg-white/15"></div>
+          <div class="flex-1 flex items-center gap-2">
+            <div class="w-6 h-6 rounded-full bg-white/10 flex items-center justify-center text-[10px] font-bold text-slate-500">3</div>
+            <span class="text-[10px] font-bold text-slate-500">Done</span>
+          </div>
+        </div>
+
+        <div class="w-16 h-16 rounded-full bg-jdb-blue/20 border border-jdb-blue mx-auto flex items-center justify-center mb-3">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+        </div>
+        <div class="text-[15px] font-bold text-center text-white mb-1">Verify your identity</div>
+        <div class="text-center text-[12px] text-slate-400 mb-5 px-2">${t('pwd.body')}</div>
+
+        <div class="text-[10px] font-bold tracking-wider text-slate-400 mb-2 uppercase">${t('pwd.phone')}</div>
+        <div class="bg-white/3 border border-white/15 rounded-xl px-4 py-3 flex items-center justify-between mb-5">
+          <span class="text-[14px] font-bold text-white num">+856 20 •••• 8901</span>
+          <span class="text-[10px] font-bold text-emerald-400 bg-emerald-500/15 px-2 py-0.5 rounded-full">VERIFIED</span>
+        </div>
+
+        <button id="reset-pwd-btn" class="w-full py-3.5 bg-gradient-to-r from-jdb-blue to-jdb-blue-deep rounded-xl text-[14px] font-bold text-white flex items-center justify-center gap-2">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+          ${t('pwd.sendcode')}
+        </button>
+
+        <div class="text-center text-[11px] text-slate-500 mt-4">Didn't receive? <span class="text-jdb-gold font-bold">Resend after 60s</span></div>
+        <div class="mt-4 bg-amber-500/10 border border-amber-500/20 rounded-xl p-3 flex items-start gap-2">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2" class="flex-shrink-0 mt-0.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          <div class="text-[10.5px] text-amber-200 leading-relaxed">For security, you'll be logged out of all other devices after password reset.</div>
+        </div>
+      </div>
+    </div>`;
+}
+
+// ============= RESET PIN =============
+function renderResetPin() {
+  const pinEntered = [1, 2]; // demo: 2 of 6 entered
+  return `
+    <div class="screen active flex-col">
+      <div class="jdb-header pt-3 pb-3 px-5 relative">
+        <button onclick="nav('cardinfo')" class="absolute left-3 top-3 text-white"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></button>
+        <div class="text-center font-bold text-[16px]">${t('pin.title')}</div>
+      </div>
+      <div class="screen-body p-5 flex flex-col items-center">
+        <div class="w-16 h-16 rounded-full bg-amber-500/20 border border-amber-500 flex items-center justify-center mb-3 mt-2">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><circle cx="12" cy="16.5" r="1.5"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        </div>
+        <div class="text-[16px] font-bold text-white mb-1">${t('pin.title')}</div>
+        <div class="text-center text-[12px] text-slate-400 mb-5 px-4">${t('pin.body')}</div>
+
+        <!-- PIN dots -->
+        <div class="flex gap-3 mb-6">
+          ${[0,1,2,3,4,5].map(i => `
+            <div class="w-3.5 h-3.5 rounded-full ${i < pinEntered.length ? 'bg-jdb-gold' : 'border-2 border-white/30'}"></div>
+          `).join('')}
+        </div>
+
+        <!-- Numeric keypad -->
+        <div class="grid grid-cols-3 gap-3 w-full max-w-[260px]">
+          ${[1,2,3,4,5,6,7,8,9].map(n => `
+            <button class="aspect-square rounded-full bg-white/8 hover:bg-white/12 text-[22px] font-bold text-white num transition">${n}</button>
+          `).join('')}
+          <button class="aspect-square text-white opacity-0 pointer-events-none"></button>
+          <button class="aspect-square rounded-full bg-white/8 hover:bg-white/12 text-[22px] font-bold text-white num transition">0</button>
+          <button class="aspect-square rounded-full bg-white/4 hover:bg-white/8 flex items-center justify-center text-slate-400 transition">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 5l-7 7 7 7"/><path d="M19 12H3"/></svg>
+          </button>
+        </div>
+
+        <div class="text-center text-[10px] text-slate-500 mt-5 px-4">Avoid sequential numbers (123456) or repeated digits (111111). PIN must be different from your previous 3 PINs.</div>
+      </div>
+    </div>`;
+}
+
+// ============= VIRTUAL CARD =============
+function renderVirtualCard() {
+  return `
+    <div class="screen active flex-col">
+      <div class="jdb-header pt-3 pb-3 px-5 relative">
+        <button onclick="nav('cardinfo')" class="absolute left-3 top-3 text-white"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></button>
+        <div class="text-center font-bold text-[16px]">${t('vc.title')}</div>
+      </div>
+      <div class="screen-body p-4">
+        <!-- Hero card -->
+        <div class="relative mb-4">
+          <div class="card-visual h-44" style="background:linear-gradient(135deg,#7c3aed 0%,#5b21b6 50%,#1e1b4b 100%);">
+            <div class="flex justify-between items-start">
+              <div>
+                <div class="text-[9px] opacity-80 tracking-widest">JDB VIRTUAL</div>
+                <div class="text-[14px] font-bold mt-0.5">For Online Shopping</div>
+              </div>
+              <div class="text-[14px] font-bold italic">VISA</div>
+            </div>
+            <div class="absolute bottom-12 left-4 right-4">
+              <div class="num text-[15px] tracking-[3px] opacity-70">•••• •••• •••• ••••</div>
+            </div>
+            <div class="absolute bottom-4 left-4 right-4 flex justify-between text-[10px]">
+              <div><div class="opacity-60">CVV</div><div class="font-bold">•••</div></div>
+              <div><div class="opacity-60">EXPIRES</div><div class="font-bold">••/••</div></div>
+            </div>
+            <div class="absolute top-2 right-14 px-2 py-0.5 bg-purple-400/30 text-purple-100 rounded-full text-[8px] font-bold tracking-widest">VIRTUAL</div>
+          </div>
+        </div>
+
+        <!-- Features -->
+        <div class="space-y-2 mb-4">
+          <div class="flex items-start gap-3">
+            <div class="w-8 h-8 rounded-full bg-emerald-500/15 flex items-center justify-center flex-shrink-0"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg></div>
+            <div class="flex-1"><div class="text-[12.5px] font-bold text-white">Instant activation</div><div class="text-[10.5px] text-slate-400">Use within 30 seconds — no physical card needed</div></div>
+          </div>
+          <div class="flex items-start gap-3">
+            <div class="w-8 h-8 rounded-full bg-emerald-500/15 flex items-center justify-center flex-shrink-0"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg></div>
+            <div class="flex-1"><div class="text-[12.5px] font-bold text-white">Spending limit control</div><div class="text-[10.5px] text-slate-400">Set max per transaction · max per month</div></div>
+          </div>
+          <div class="flex items-start gap-3">
+            <div class="w-8 h-8 rounded-full bg-emerald-500/15 flex items-center justify-center flex-shrink-0"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg></div>
+            <div class="flex-1"><div class="text-[12.5px] font-bold text-white">Freeze anytime</div><div class="text-[10.5px] text-slate-400">One tap to disable — re-enable when needed</div></div>
+          </div>
+          <div class="flex items-start gap-3">
+            <div class="w-8 h-8 rounded-full bg-emerald-500/15 flex items-center justify-center flex-shrink-0"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg></div>
+            <div class="flex-1"><div class="text-[12.5px] font-bold text-white">Works globally</div><div class="text-[10.5px] text-slate-400">Visa-accepted online merchants worldwide</div></div>
+          </div>
+        </div>
+
+        <!-- Fee box -->
+        <div class="bg-white/3 border border-white/10 rounded-xl p-3 mb-4">
+          <div class="flex justify-between items-center">
+            <div>
+              <div class="text-[10px] font-bold tracking-widest text-slate-400 uppercase">Issuance fee</div>
+              <div class="text-[14px] font-bold text-emerald-400">FREE</div>
+            </div>
+            <div class="text-right">
+              <div class="text-[10px] font-bold tracking-widest text-slate-400 uppercase">Validity</div>
+              <div class="text-[14px] font-bold text-white">3 years</div>
+            </div>
+          </div>
+        </div>
+
+        <button id="create-vc-btn" class="w-full py-3.5 bg-gradient-to-r from-purple-600 to-purple-800 rounded-xl text-[14px] font-bold text-white flex items-center justify-center gap-2">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18"/></svg>
+          ${t('vc.create')}
+        </button>
+        <div class="text-center text-[10px] text-slate-500 mt-2">Linked to your Saving Account ••••${USER.accountNo.slice(-4)}</div>
+      </div>
+    </div>`;
+}
+
+// ============= FREEZE =============
+function renderFreeze() {
+  const frozen = state.savingFrozen;
+  return `
+    <div class="screen active flex-col">
+      <div class="jdb-header pt-3 pb-3 px-5 relative">
+        <button onclick="nav('settings')" class="absolute left-3 top-3 text-white"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></button>
+        <div class="text-center font-bold text-[16px]">${t('fz.title')}</div>
+      </div>
+      <div class="screen-body p-5">
+        <!-- Status icon -->
+        <div class="w-16 h-16 rounded-full ${frozen?'bg-blue-500/20 border-blue-400':'bg-red-500/20 border-red-400'} border mx-auto flex items-center justify-center mb-3 mt-2">
+          ${frozen
+            ? '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="12" y1="4" x2="12" y2="20"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>'
+            : '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#f87171" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a11 11 0 1 0 0 22 11 11 0 0 0 0-22z"/><path d="M12 6v6"/><circle cx="12" cy="16" r="0.5" fill="#f87171"/></svg>'}
+        </div>
+        <div class="text-[15px] font-bold text-center text-white mb-1">${frozen ? 'Account is frozen' : 'Confirm freeze'}</div>
+        <div class="text-center text-[12px] text-slate-400 mb-5 px-2 leading-relaxed">${t('fz.body')}</div>
+
+        <!-- Account card -->
+        <div class="bg-white/3 border border-white/10 rounded-xl p-3 mb-4 flex items-center gap-3">
+          <div class="bank-logo" style="background:#1d4ed8;">J</div>
+          <div class="flex-1 min-w-0">
+            <div class="text-[13px] font-bold text-white truncate">${t('stmt.saving')}</div>
+            <div class="text-[10px] text-slate-400 num">${USER.accountNo}</div>
+          </div>
+          <div class="text-right">
+            <div class="num text-[13px] font-bold text-jdb-gold">${fmt(USER.balance)}</div>
+            <div class="text-[9px] text-slate-500">LAK</div>
+          </div>
+        </div>
+
+        <!-- What freeze does -->
+        <div class="text-[10px] font-bold tracking-widest text-slate-400 uppercase mb-2">When frozen</div>
+        <div class="space-y-2 mb-5">
+          <div class="flex items-start gap-2">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2.5" class="flex-shrink-0 mt-0.5"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>
+            <div class="text-[11.5px] text-slate-300">All outgoing transfers <b class="text-white">blocked</b></div>
+          </div>
+          <div class="flex items-start gap-2">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2.5" class="flex-shrink-0 mt-0.5"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>
+            <div class="text-[11.5px] text-slate-300">ATM withdrawals <b class="text-white">blocked</b></div>
+          </div>
+          <div class="flex items-start gap-2">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.5" class="flex-shrink-0 mt-0.5"><polyline points="20 6 9 17 4 12"/></svg>
+            <div class="text-[11.5px] text-slate-300">Incoming deposits <b class="text-white">still work</b></div>
+          </div>
+          <div class="flex items-start gap-2">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.5" class="flex-shrink-0 mt-0.5"><polyline points="20 6 9 17 4 12"/></svg>
+            <div class="text-[11.5px] text-slate-300">Interest accrual <b class="text-white">continues</b></div>
+          </div>
+          <div class="flex items-start gap-2">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.5" class="flex-shrink-0 mt-0.5"><polyline points="20 6 9 17 4 12"/></svg>
+            <div class="text-[11.5px] text-slate-300">You can <b class="text-white">unfreeze anytime</b></div>
+          </div>
+        </div>
+
+        <button id="freeze-btn" onclick="toggleFreeze()" class="w-full py-3.5 ${frozen?'bg-gradient-to-r from-jdb-blue to-jdb-blue-deep':'bg-gradient-to-r from-red-600 to-red-800'} rounded-xl text-[14px] font-bold text-white">${frozen?t('fz.unfreeze'):t('fz.confirm')}</button>
+        ${!frozen ? '<div class="text-center text-[10px] text-slate-500 mt-3">No password required to unfreeze — it stays in your control.</div>' : ''}
+      </div>
+    </div>`;
+}
+function toggleFreeze() {
+  state.savingFrozen = !state.savingFrozen;
+  showToast(t(state.savingFrozen?'fz.frozen.toast':'fz.unfrozen.toast'));
+  renderScreens();
+}
+
+// ============= FX (EXCHANGE RATE) =============
+function renderFX() {
+  return `
+    <div class="screen active flex-col">
+      <div class="jdb-header pt-3 pb-3 px-5 relative">
+        <button onclick="nav('others')" class="absolute left-3 top-3 text-white"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></button>
+        <div class="text-center font-bold text-[16px]">${t('fx.title')}</div>
+        <div class="text-center text-[10px] opacity-80">${t('fx.subtitle')}</div>
+      </div>
+      <div class="screen-body">
+        <div class="grid grid-cols-3 px-4 py-2 text-[10px] font-bold text-slate-500 border-b border-white/8">
+          <div>Currency</div><div class="text-right">${t('fx.buy')}</div><div class="text-right">${t('fx.sell')}</div>
+        </div>
+        ${Object.entries(FX_RATES).map(([cur, r]) => `
+          <div class="grid grid-cols-3 px-4 py-3 border-b border-white/6 text-[13px]">
+            <div class="font-bold text-white">${cur}</div>
+            <div class="text-right text-emerald-400 num">${fmt(r.buy)}</div>
+            <div class="text-right text-red-400 num">${fmt(r.sell)}</div>
+          </div>`).join('')}
+        <div class="text-center text-[10px] text-slate-500 mt-4">Rates are indicative. Final rate at transaction time.</div>
+      </div>
+    </div>`;
+}
+
+// ============= CALL CENTER =============
+function renderCallCenter() {
+  return `
+    <div class="screen active flex-col">
+      <div class="jdb-header pt-3 pb-3 px-5 relative">
+        <button onclick="nav('home')" class="absolute left-3 top-3 text-white"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></button>
+        <div class="text-center font-bold text-[16px]">${t('cc.title')}</div>
+      </div>
+      <div class="screen-body p-6 text-center">
+        <div class="text-3xl font-extrabold mt-4 mb-2 text-white">${t('cc.yes')}</div>
+        <div class="text-[13px] text-slate-400 mb-8">${t('cc.subtitle')}</div>
+        <div class="grid grid-cols-2 gap-3">
+          <button onclick="showToast('Call 1499')" class="bg-white/5 border border-white/15 rounded-2xl py-6 flex flex-col items-center gap-2">
+            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4a8 8 0 0 0-8 8v3a3 3 0 0 0 3 3h1v-7H6v-2a6 6 0 0 1 12 0v2h-2v7h1a3 3 0 0 0 3-3v-3a8 8 0 0 0-8-8z"/><circle cx="12" cy="12" r="2.5"/><text x="12" y="13.5" font-size="3.5" fill="currentColor" text-anchor="middle" font-weight="700">24/7</text></svg>
+            <div class="text-[12px] font-bold">${t('cc.contact')}</div>
+          </button>
+          <button onclick="nav('old-chat')" class="bg-white/5 border border-white/15 rounded-2xl py-6 flex flex-col items-center gap-2">
+            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8 8 0 0 1-13 6.4L3 19l1.1-5A8 8 0 1 1 21 11.5z"/><line x1="9" y1="11" x2="14" y2="11"/></svg>
+            <div class="text-[12px] font-bold">${t('cc.chat')}</div>
+          </button>
+        </div>
+        <div class="mt-6 bg-gradient-to-br from-jdb-red to-red-800 rounded-2xl p-4 text-left">
+          <div class="flex items-center gap-3">
+            <div class="w-12 h-12 rounded-full bg-white/15 flex items-center justify-center"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 11a1 1 0 1 0-2 0 5 5 0 0 1-10 0 1 1 0 1 0-2 0 7 7 0 0 0 6 6.93V20H8a1 1 0 1 0 0 2h8a1 1 0 1 0 0-2h-3v-2.07A7 7 0 0 0 19 11z"/></svg></div>
+            <div class="flex-1"><div class="text-[11px] opacity-80 font-bold tracking-wider">NEW</div><div class="text-[14px] font-bold">${t('cc.ai')}</div></div>
+            <button onclick="toggleAI()" class="bg-white text-jdb-red px-3 py-1.5 rounded-full text-[11px] font-bold">→</button>
+          </div>
+        </div>
+      </div>
+    </div>`;
+}
+
+// ============= INTENT MATCHING (3-language regex) =============
+const INTENTS = [
+  {
+    id: 'balance',
+    patterns: [
+      /balance|how\s*much|my\s*money|check\s*account/i,
+      /ยอด(เงิน)?|มีเงิน(เท่าไร)?|เช็คยอด|เงินคงเหลือ|ดูยอด/,
+      /ຍອດ(ເງິນ)?|ມີເງິນ|ກວດຍອດ|ກວດເງິນ|ເງິນຍັງເຫຼືອ/,
+    ],
+    response: {
+      en: () => `Your saving account balance is ${fmt(USER.balance)} kip. Opening your statement.`,
+      th: () => `ยอดบัญชีออมทรัพย์ของคุณคือ ${fmt(USER.balance)} กีบ กำลังเปิดรายการเดินบัญชีค่ะ`,
+      lo: () => `ຍອດບັນຊີຝາກປະຢັດຂອງເຈົ້າແມ່ນ ${fmt(USER.balance)} ກີບ ກຳລັງເປີດລາຍການເຄື່ອນໄຫວ`,
+    },
+    action: () => { state.balanceVisible = true; nav('statement'); }
+  },
+  {
+    id: 'transfer',
+    patterns: [
+      // Require verb-context: transfer + (amount|to|money|funds), or "send X money/kip"
+      /\btransfer\s+(money|funds|\d|to\s|\$|kip|baht|lak|to\b)/i,
+      /\bsend\s+(money|\d|funds|\$|kip|baht|lak)/i,
+      /\bwire\s+(money|funds|\d)|move\s+money/i,
+      /โอน(เงิน|ให้|\s*\d)|ส่งเงิน/,
+      /ໂອນ(ເງິນ|ໃຫ້|\s*\d)|ສົ່ງເງິນ/,
+    ],
+    response: {
+      en: (p) => `Sure, transferring ${p.amount?fmt(p.amount)+' kip':'money'} ${p.recipient?'to '+p.recipient:''}. Opening the Transfer page for you to confirm.`,
+      th: (p) => `ได้ค่ะ โอน${p.amount?' '+fmt(p.amount)+' กีบ':'เงิน'}${p.recipient?'ให้'+p.recipient:''} กำลังเปิดหน้าโอนเงินให้ยืนยัน`,
+      lo: (p) => `ໄດ້ເຈົ້າ ໂອນ${p.amount?' '+fmt(p.amount)+' ກີບ':'ເງິນ'}${p.recipient?'ໃຫ້'+p.recipient:''} ກຳລັງເປີດໜ້າໂອນເງິນ`,
+    },
+    extract: (text) => {
+      const p = {};
+      // Amount: matches "500,000" "500K" "500k" "500000" "500พัน"
+      const amtMatch = text.match(/([\d][\d,\.]{2,})\s*(k|K|พัน|ກີບ|kip|บาท|baht)?/);
+      if (amtMatch) {
+        let raw = amtMatch[1].replace(/[,\.]/g, '');
+        let n = parseInt(raw, 10);
+        if (/k|K/.test(amtMatch[2] || '')) n *= 1000;
+        if (n > 0) p.amount = n;
+      }
+      // Recipient
+      const map = {
+        'mom': 'Mom', 'mother': 'Mom', 'แม่': 'แม่', 'ແມ່': 'ແມ່',
+        'dad': 'Dad', 'father': 'Dad', 'พ่อ': 'พ่อ', 'ພໍ່': 'ພໍ່',
+        'friend': 'Friend', 'เพื่อน': 'เพื่อน', 'ໝູ່': 'ໝູ່',
+        'brother': 'Brother', 'น้อง': 'น้อง', 'ນ້ອງ': 'ນ້ອງ',
+      };
+      const lower = text.toLowerCase();
+      for (const [k, v] of Object.entries(map)) {
+        if (lower.includes(k) || text.includes(k)) { p.recipient = v; break; }
+      }
+      return p;
+    },
+    action: (p) => { state.selectedBank = BANKS[0]; nav('transfer', p); }
+  },
+  {
+    id: 'lock-card',
+    patterns: [
+      // EN: word-boundary on "lock" so "unlock" doesn't false-match
+      /\block\b(\s+(my|the|a|this))?\s+(card|visa|mastercard|atm)/i,
+      /\bblock\b\s+(my\s+|the\s+)?(card|visa|mastercard|atm)/i,
+      /\bdisable\b\s+(my\s+|the\s+)?(card|visa|mastercard|atm)/i,
+      // Thai: negative lookbehind to avoid matching "ปลดล็อค"
+      /(?<!ปลด)ล็อ[คก]\s*บัตร/,
+      /ระงับ\s*บัตร/,
+      // Thai "ปิดบัตร" but not "เปิดบัตร" → negative lookbehind for "เ"
+      /(?<![เ])ปิด\s*บัตร/,
+      // Lao: lookbehind to avoid matching "ປົດລ໋ອກ"
+      /(?<!ປົດ)ລ໋ອກ\s*ບັດ/,
+      /ປິດ\s*ບັດ(?!\s*ATM)/,
+    ],
+    response: {
+      en: () => `Locking your Visa Debit card. Opening Card Info — tap Confirm to apply.`,
+      th: () => `กำลังล็อคบัตร Visa Debit ของคุณ เปิดหน้าข้อมูลบัตร — กดยืนยันเพื่อล็อค`,
+      lo: () => `ກຳລັງລ໋ອກບັດ Visa Debit ຂອງເຈົ້າ ເປີດໜ້າຂໍ້ມູນບັດ — ກົດຢືນຢັນ`,
+    },
+    action: () => { nav('cardinfo'); setTimeout(() => highlightEl('card-lock-btn'), 400); }
+  },
+  {
+    id: 'unlock-card',
+    patterns: [
+      /\bunlock\b(\s+(my|the|a))?\s+(card|visa|mastercard|atm)/i,
+      /\benable\b\s+(my\s+|the\s+)?(card|visa|mastercard|atm)/i,
+      /\bactivate\b\s+(my\s+|the\s+)?(card|visa|mastercard|atm)/i,
+      /ปลดล็อ[คก]\s*บัตร/,
+      /เปิดบัตร(?!เสมือน|ออนไลน์)/,   // "เปิดบัตร" but not "เปิดบัตรเสมือน"
+      /ປົດລ໋ອກ\s*ບັດ/,
+      /ເປີດບັດ(?!ເສມືອນ|ອອນລາຍ)/,
+    ],
+    response: {
+      en: () => `Unlocking your card. Opening Card Info.`,
+      th: () => `กำลังปลดล็อคบัตร เปิดหน้าข้อมูลบัตร`,
+      lo: () => `ກຳລັງປົດລ໋ອກບັດ ເປີດໜ້າຂໍ້ມູນບັດ`,
+    },
+    action: () => { nav('cardinfo'); setTimeout(() => highlightEl('card-lock-btn'), 400); }
+  },
+  {
+    id: 'reset-pin',
+    patterns: [
+      /\bpin\b.*\b(card|change|reset|new|forgot)\b/i,
+      /\b(change|reset|new|forgot)\b.{0,30}\bpin\b/i,
+      /(เปลี่ยน|รีเซ็ต|ลืม|ตั้ง).*pin|pin.*(เปลี่ยน|รีเซ็ต|ใหม่|บัตร)/i,
+      /(ປ່ຽນ|ຣີເຊັດ|ລືມ|ຕັ້ງ).*pin|pin.*(ບັດ|ໃໝ່|ປ່ຽນ)/i,
+    ],
+    response: {
+      en: () => `Opening the Reset Card PIN screen. Choose your new 6-digit PIN.`,
+      th: () => `กำลังเปิดหน้าเปลี่ยน PIN บัตร ตั้ง PIN ใหม่ 6 หลัก`,
+      lo: () => `ກຳລັງເປີດໜ້າປ່ຽນ PIN ບັດ ຕັ້ງ PIN ໃໝ່ 6 ຫຼັກ`,
+    },
+    action: () => nav('reset-pin')
+  },
+  {
+    id: 'reset-password',
+    patterns: [
+      /(forgot|reset|change)\s*(my\s*)?(password|passcode|login)/i,
+      /(ลืม|เปลี่ยน|รีเซ็ต)\s*(รหัสผ่าน|พาสเวิร์ด|พาส)/,
+      /(ລືມ|ປ່ຽນ|ຣີເຊັດ)\s*(ລະຫັດຜ່ານ|ລະຫັດ)/,
+    ],
+    response: {
+      en: () => `No problem. Opening Reset Password — we'll send an OTP to your phone.`,
+      th: () => `ได้เลยค่ะ กำลังเปิดหน้ารีเซ็ตรหัสผ่าน เราจะส่ง OTP ไปยังเบอร์โทร`,
+      lo: () => `ໄດ້ເຈົ້າ ກຳລັງເປີດໜ້າປ່ຽນລະຫັດຜ່ານ ພວກເຮົາຈະສົ່ງ OTP ໄປເບີໂທ`,
+    },
+    action: () => nav('reset-pwd')
+  },
+  {
+    id: 'open-account',
+    patterns: [
+      /\b(open|create|start|setup|set\s*up)\s+(a\s+|an\s+|the\s+|new\s+|another\s+)*(new\s+)?(savings?|saving\s+account|fixed?\s+deposit|fd|account|bank\s+account)/i,
+      /\bi\s+want\s+(to\s+)?(open|create)\s+(a\s+|an\s+)?(new\s+)?(account|savings?|fixed?\s+deposit|fd)/i,
+      /เปิด\s*(บัญชี|ฝาก)/,
+      /สมัคร\s*(บัญชี|ฝาก)/,
+      /ເປີດ\s*(ບັນຊີ|ຝາກ)/,
+      /ສະໝັກ\s*(ບັນຊີ|ຝາກ)/,
+    ],
+    extract: (text) => ({ accType: detectAccountType(text) }),
+    response: {
+      en: (p) => p.accType === 'fixed'  ? `Opening Fixed Deposit application — 8.5% p.a. for 12 months.` :
+                p.accType === 'saving' ? `Opening Saving Account application.` :
+                `Opening Open Account. Pick Savings or Fixed Deposit.`,
+      th: (p) => p.accType === 'fixed'  ? `กำลังเปิดหน้าสมัครบัญชีฝากประจำ ดอกเบี้ย 8.5% ต่อปี 12 เดือน` :
+                p.accType === 'saving' ? `กำลังเปิดหน้าสมัครบัญชีออมทรัพย์` :
+                `กำลังเปิดหน้าเปิดบัญชี เลือกออมทรัพย์หรือฝากประจำได้เลย`,
+      lo: (p) => p.accType === 'fixed'  ? `ກຳລັງເປີດໜ້າສະໝັກບັນຊີຝາກປະຈຳ ດອກເບ້ຍ 8.5% ຕໍ່ປີ 12 ເດືອນ` :
+                p.accType === 'saving' ? `ກຳລັງເປີດໜ້າສະໝັກບັນຊີຝາກປະຢັດ` :
+                `ກຳລັງເປີດໜ້າເປີດບັນຊີ ເລືອກຝາກປະຢັດ ຫຼື ຝາກປະຈຳ`,
+    },
+    action: (p) => {
+      nav('openacc');
+      if (p.accType === 'fixed')  setTimeout(() => highlightEl('fixed-deposit-card'), 400);
+      if (p.accType === 'saving') setTimeout(() => highlightEl('saving-account-card'), 400);
+    }
+  },
+  {
+    id: 'virtual-card',
+    patterns: [
+      /\bvirtual\s*card|\bonline\s*card|virtual\s+visa/i,
+      /\bv-card\b|vcc\b/i,
+      /บัตรเสมือน|บัตรออนไลน์|virtual\s*card/i,
+      /(เปิด|สร้าง).*?บัตรเสมือน/,
+      /ບັດເສມືອນ|ບັດອອນລາຍ/,
+      /(ເປີດ|ສ້າງ).*?ບັດເສມືອນ/,
+    ],
+    response: {
+      en: () => `Opening Virtual Card creation. Instant card for online use.`,
+      th: () => `กำลังเปิดหน้าสร้างบัตรเสมือน บัตรทันใจสำหรับออนไลน์`,
+      lo: () => `ກຳລັງເປີດໜ້າສ້າງບັດເສມືອນ ບັດທັນທີສຳລັບອອນລາຍ`,
+    },
+    action: () => nav('virtual-card')
+  },
+  {
+    id: 'freeze-savings',
+    patterns: [
+      /freeze\s+(my\s+|the\s+)?(saving|savings|account|deposit)/i,
+      /\bblock\s+(my\s+|the\s+)?(saving|savings|deposit\s+account)/i,
+      /temporarily\s+block|suspend\s+(my\s+|the\s+)?account/i,
+      /(อายัด|ระงับ)\s*(บัญชี|ออมทรัพย์|เงินฝาก)/,
+      /บล็อค.*บัญชี/,
+      /(ອາຍັດ|ລະງັບ)\s*(ບັນຊີ|ຝາກປະຢັດ|ເງິນຝາກ)/,
+    ],
+    response: {
+      en: () => `Opening Freeze Saving Account. Confirm to block all outgoing transactions.`,
+      th: () => `กำลังเปิดหน้าอายัดบัญชี ยืนยันเพื่อระงับการถอน`,
+      lo: () => `ກຳລັງເປີດໜ້າອາຍັດບັນຊີ ຢືນຢັນເພື່ອລະງັບການເຄື່ອນໄຫວ`,
+    },
+    action: () => nav('freeze')
+  },
+  {
+    id: 'fx-rate',
+    patterns: [
+      /(exchange|fx)\s*(rate|today)?|(usd|thb|cny|euro?|eur|dollar|yuan|baht)\s*(rate|today)?|today.*(rate|usd|thb)|rate.*today/i,
+      /\b(dollar|yuan|baht|euro)\s+rate\b/i,
+      /(อัตรา)?\s*แลกเปลี่ยน|ค่าเงิน|usd.*วันนี้|วันนี้.*usd|ดอลล่า|ดอลลาร์|เรท/i,
+      /ອັດຕາແລກປ່ຽນ|ຄ່າເງິນ|ດອນລາ.*ມື້ນີ້|usd.*ມື້ນີ້/i,
+    ],
+    response: {
+      en: () => `Today's USD rate is buy ${fmt(FX_RATES.USD.buy)} / sell ${fmt(FX_RATES.USD.sell)} LAK per dollar. Opening full rates.`,
+      th: () => `อัตรา USD วันนี้: ซื้อ ${fmt(FX_RATES.USD.buy)} / ขาย ${fmt(FX_RATES.USD.sell)} กีบต่อดอลล่าร์ กำลังเปิดอัตราทั้งหมด`,
+      lo: () => `ອັດຕາ USD ມື້ນີ້: ຊື້ ${fmt(FX_RATES.USD.buy)} / ຂາຍ ${fmt(FX_RATES.USD.sell)} ກີບຕໍ່ດອນລາ ກຳລັງເປີດອັດຕາທັງໝົດ`,
+    },
+    action: () => nav('fx')
+  },
+  // ============= FAQ: DEPOSIT PRODUCTS =============
+  {
+    id: 'faq-deposit',
+    patterns: [
+      // Strict: must NOT be preceded by "open|create|start" verb (otherwise it's open-account)
+      /\b(deposit|savings?)\s+(product|rate|info|types?|interest)/i,
+      /\b(fixed?\s+deposit|fd)\s+(rate|interest|info|products?)|\bsavings?\s+interest/i,
+      /\btell\s+me\s+about\s+(the\s+)?(deposit|savings?|fixed?)/i,
+      /\b(what|how).*?(deposit|fixed?\s+deposit|fd|savings?)\s+(rate|interest|product)/i,
+      /\b(rate|interest)\s+(for\s+)?(savings?|deposit|fixed)/i,
+      /(?<!เปิด|สมัคร)(ฝากประจำ|ออมทรัพย์|เงินฝาก).*?(ดอกเบี้ย|เรท|อัตรา|ผลิตภัณฑ์)/,
+      /(ดอกเบี้ย|อัตรา).*?(ฝากประจำ|ออมทรัพย์|เงินฝาก)/,
+      /(?<!ເປີດ|ສະໝັກ)(ຝາກປະຈຳ|ຝາກປະຢັດ|ເງິນຝາກ).*?(ດອກເບ້ຍ|ອັດຕາ|ຜະລິດຕະພັນ)/,
+      /(ດອກເບ້ຍ|ອັດຕາ).*?(ຝາກປະຈຳ|ຝາກປະຢັດ|ເງິນຝາກ)/,
+    ],
+    response: {
+      en: () => `JDB has 3 deposit products: Savings Account at 0.5% p.a., Fixed Deposit 12-months at 8.5% p.a., and Current Account. Opening Services for details.`,
+      th: () => `JDB มี 3 ผลิตภัณฑ์เงินฝาก: ออมทรัพย์ 0.5% ต่อปี, ฝากประจำ 12 เดือน 8.5% ต่อปี, และกระแสรายวัน กำลังเปิดหน้าบริการ`,
+      lo: () => `JDB ມີ 3 ຜະລິດຕະພັນເງິນຝາກ: ຝາກປະຢັດ 0.5% ຕໍ່ປີ, ຝາກປະຈຳ 12 ເດືອນ 8.5% ຕໍ່ປີ, ແລະ ກະແສລາຍວັນ ກຳລັງເປີດໜ້າບໍລິການ`,
+    },
+    action: () => nav('services')
+  },
+  // ============= FAQ: LOAN PRODUCTS =============
+  {
+    id: 'faq-loan',
+    patterns: [
+      /\bloan\s+(product|rate|info|interest|types?)|loan\s+for|home\s+loan|car\s+loan|business\s+loan/i,
+      /\b(payroll|personal|home|car|sme)\s+loan/i,
+      /\b(borrow|borrowing)\s+(money|rate|interest)/i,
+      /(สินเชื่อ|กู้|กู้เงิน|เงินกู้)/,
+      /(ສິນເຊື່ອ|ກູ້|ກູ້ເງິນ|ເງິນກູ້)/,
+    ],
+    response: {
+      en: () => `JDB offers Payroll Loan for salaried employees and SME Credit for businesses. Indicative rates 9-14% p.a. Opening Services for details.`,
+      th: () => `JDB มีสินเชื่อเงินเดือนสำหรับพนักงาน และสินเชื่อ SME สำหรับธุรกิจ อัตราดอกเบี้ย 9-14% ต่อปี กำลังเปิดหน้าบริการ`,
+      lo: () => `JDB ມີສິນເຊື່ອເງິນເດືອນ ສຳລັບພະນັກງານ ແລະ ສິນເຊື່ອ SME ສຳລັບທຸລະກິດ ອັດຕາ 9-14% ຕໍ່ປີ ກຳລັງເປີດໜ້າບໍລິການ`,
+    },
+    action: () => nav('services')
+  },
+  // ============= FAQ: FEES =============
+  {
+    id: 'faq-fee',
+    patterns: [
+      /\bfee(s)?\b|service\s+charge|\bcharges?\b|cost\s+of|atm\s+fee/i,
+      /how\s+much.*(charge|fee|cost)/i,
+      /ค่าธรรมเนียม|ค่าบริการ|ค่าใช้จ่าย|เก็บค่า|ค่าโอน|ค่ารับโอน|ค่าธรรม/,
+      /ຄ່າທຳນຽມ|ຄ່າບໍລິການ|ຄ່າໃຊ້ຈ່າຍ|ເກັບຄ່າ|ຄ່າໂອນ/,
+    ],
+    response: {
+      en: () => `JDB transfer fees: intra-JDB free, inter-bank 5,000 kip, international 0.25% (min 30,000 kip). ATM JDB free, other ATM 4,000 kip. Opening Other Services.`,
+      th: () => `ค่าธรรมเนียม JDB: โอนภายใน JDB ฟรี, ข้ามธนาคาร 5,000 กีบ, ต่างประเทศ 0.25% (ขั้นต่ำ 30,000 กีบ) ตู้ ATM JDB ฟรี ตู้อื่น 4,000 กีบ`,
+      lo: () => `ຄ່າທຳນຽມ JDB: ໂອນພາຍໃນ JDB ຟຣີ, ຂ້າມທະນາຄານ 5,000 ກີບ, ຕ່າງປະເທດ 0.25% (ຂັ້ນຕ່ຳ 30,000 ກີບ). ATM JDB ຟຣີ, ATM ອື່ນ 4,000 ກີບ`,
+    },
+    action: () => nav('others')
+  },
+  // ============= FAQ: INTEREST RATE (deposit/lending) =============
+  {
+    id: 'faq-interest',
+    patterns: [
+      /\binterest\s+rate(s)?|deposit\s+rate|lending\s+rate|saving\s+rate/i,
+      /อัตราดอกเบี้ย(เงินฝาก|เงินกู้)?|ดอกเบี้ย.*(วันนี้|ปัจจุบัน|ปี)/,
+      /ອັດຕາດອກເບ້ຍ(ເງິນຝາກ|ເງິນກູ້)?|ດອກເບ້ຍ.*(ມື້ນີ້|ປັດຈຸບັນ|ປີ)/,
+    ],
+    response: {
+      en: () => `Deposit rates: Savings 0.5%, Fixed Deposit 12-mo 8.5%, 6-mo 6.2% p.a. Lending rates: Payroll 11%, SME 13.5% p.a. Opening Other Services.`,
+      th: () => `อัตราดอกเบี้ย เงินฝาก: ออมทรัพย์ 0.5%, ฝากประจำ 12 เดือน 8.5%, 6 เดือน 6.2% ต่อปี. สินเชื่อ: เงินเดือน 11%, SME 13.5% ต่อปี`,
+      lo: () => `ອັດຕາດອກເບ້ຍ ເງິນຝາກ: ຝາກປະຢັດ 0.5%, ຝາກປະຈຳ 12 ເດືອນ 8.5%, 6 ເດືອນ 6.2% ຕໍ່ປີ. ສິນເຊື່ອ: ເງິນເດືອນ 11%, SME 13.5% ຕໍ່ປີ`,
+    },
+    action: () => nav('others')
+  },
+];
+
+// ============= OPEN-ACCOUNT subtype detection (Saving vs Fixed) =============
+function detectAccountType(text) {
+  const t = text.toLowerCase();
+  if (/fixed?\s+deposit|fix\s+deposit|fd\b|ฝากประจำ|ຝາກປະຈຳ|ປະຈຳ/.test(text)) return 'fixed';
+  if (/saving|savings|ออมทรัพย์|ปะยัด|ฝาก\s*ออม|ຝາກປະຢັດ|ຝາກປະຍັດ/.test(text)) return 'saving';
+  return null;
+}
+
+function matchIntent(text) {
+  // Priority order (top wins on overlap):
+  //  1) Specific action verbs first (open/virtual/unlock/freeze) — beat broader FAQ patterns
+  //  2) FAQ intents (more specific noun + qualifier) — beat transfer when "transfer fees"
+  //  3) Everything else (transfer, balance, lock, etc.)
+  const PRIORITY = [
+    'virtual-card',     // "เปิดบัตรเสมือน" must beat lock-card "เปิดบัตร"-ish
+    'open-account',     // "Open a savings account" must beat faq-deposit
+    'unlock-card',      // beat lock-card on "unlock"
+    'freeze-savings',   // "block my savings" must beat faq-deposit
+    'faq-fee',
+    'faq-deposit',      // "savings interest rate" → deposit info (more specific than generic rate)
+    'faq-loan',
+    'faq-interest',     // generic interest rate fallback
+    'fx-rate',
+  ];
+  const priority = INTENTS.slice().sort((a, b) => {
+    const ai = PRIORITY.indexOf(a.id), bi = PRIORITY.indexOf(b.id);
+    if (ai < 0 && bi < 0) return 0;
+    if (ai < 0) return 1;
+    if (bi < 0) return -1;
+    return ai - bi;
+  });
+  for (const intent of priority) {
+    for (const pat of intent.patterns) {
+      if (pat.test(text)) {
+        const params = intent.extract ? intent.extract(text) : {};
+        return { intent, params };
+      }
+    }
+  }
+  return null;
+}
+
+// ============= AI SHEET =============
+function toggleAI() {
+  state.aiOpen ? closeAI() : openAI();
+}
+function openAI() {
+  state.aiOpen = true;
+  document.getElementById('ai-backdrop').classList.add('open');
+  document.getElementById('ai-sheet').classList.add('open');
+  resetChat();
+  addAIBubble(t('ai.greeting'));
+  renderChips();
+}
+function closeAI() {
+  state.aiOpen = false;
+  document.getElementById('ai-backdrop').classList.remove('open');
+  document.getElementById('ai-sheet').classList.remove('open');
+  if (recognition && state.micActive) try { recognition.stop(); } catch(_) {}
+  state.micActive = false;
+  updateMicUI();
+}
+function resetChat() {
+  document.getElementById('ai-chat').innerHTML = '';
+}
+function addAIBubble(text) {
+  const c = document.getElementById('ai-chat');
+  const el = document.createElement('div');
+  el.className = 'flex gap-2';
+  el.innerHTML = `<div class="w-7 h-7 rounded-full bg-jdb-red/80 flex-shrink-0 flex items-center justify-center text-white"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 11a1 1 0 1 0-2 0 5 5 0 0 1-10 0 1 1 0 1 0-2 0 7 7 0 0 0 6 6.93V20H8a1 1 0 1 0 0 2h8a1 1 0 1 0 0-2h-3v-2.07A7 7 0 0 0 19 11z"/></svg></div><div class="bubble-ai">${text}</div>`;
+  c.appendChild(el);
+  c.scrollTop = c.scrollHeight;
+}
+function addUserBubble(text) {
+  const c = document.getElementById('ai-chat');
+  const el = document.createElement('div');
+  el.className = 'flex justify-end';
+  el.innerHTML = `<div class="bubble-user">${text}</div>`;
+  c.appendChild(el);
+  c.scrollTop = c.scrollHeight;
+}
+function addActionBubble(label) {
+  const c = document.getElementById('ai-chat');
+  const el = document.createElement('div');
+  el.className = 'flex gap-2';
+  el.innerHTML = `<div class="w-7 flex-shrink-0"></div><div class="bubble-action"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg> ${label}</div>`;
+  c.appendChild(el);
+  c.scrollTop = c.scrollHeight;
+}
+function addTypingBubble() {
+  const c = document.getElementById('ai-chat');
+  const el = document.createElement('div');
+  el.className = 'flex gap-2'; el.id = 'typing-bubble';
+  el.innerHTML = `<div class="w-7 h-7 rounded-full bg-jdb-red/80 flex-shrink-0"></div><div class="bubble-typing"><span></span><span></span><span></span></div>`;
+  c.appendChild(el);
+  c.scrollTop = c.scrollHeight;
+}
+function removeTypingBubble() {
+  const el = document.getElementById('typing-bubble');
+  if (el) el.remove();
+}
+function renderChips() {
+  const chipsByLang = {
+    en: [
+      {label:'💰 Check balance', say:"What's my balance"},
+      {label:'💸 Transfer 500K to mom', say:'Transfer 500,000 to mom'},
+      {label:'🔒 Lock card', say:'Lock my card'},
+      {label:'🆕 Open account', say:'Open a fixed deposit'},
+      {label:'💱 USD rate', say:"Today's USD exchange rate"},
+      {label:'🔑 Reset PIN', say:'Reset my card PIN'},
+    ],
+    th: [
+      {label:'💰 เช็คยอด', say:'ยอดเงินเท่าไหร่'},
+      {label:'💸 โอน 500K ให้แม่', say:'โอน 500,000 ให้แม่'},
+      {label:'🔒 ล็อคบัตร', say:'ล็อคบัตร'},
+      {label:'🆕 เปิดบัญชี', say:'เปิดบัญชีฝากประจำ'},
+      {label:'💱 USD วันนี้', say:'อัตราแลกเปลี่ยน USD วันนี้'},
+      {label:'🔑 เปลี่ยน PIN', say:'เปลี่ยน PIN บัตร'},
+    ],
+    lo: [
+      {label:'💰 ກວດຍອດ', say:'ກວດຍອດເງິນ'},
+      {label:'💸 ໂອນ 500K ໃຫ້ແມ່', say:'ໂອນ 500,000 ໃຫ້ແມ່'},
+      {label:'🔒 ລ໋ອກບັດ', say:'ລ໋ອກບັດ'},
+      {label:'🆕 ເປີດບັນຊີ', say:'ເປີດບັນຊີຝາກປະຈຳ'},
+      {label:'💱 USD ມື້ນີ້', say:'ອັດຕາແລກປ່ຽນ USD ມື້ນີ້'},
+      {label:'🔑 ປ່ຽນ PIN', say:'ປ່ຽນ PIN ບັດ'},
+    ],
+  };
+  const chips = chipsByLang[state.lang];
+  const wrap = document.getElementById('ai-chips');
+  wrap.innerHTML = chips.map(c => `<button class="chip-pill" onclick="handleUserInput('${c.say.replace(/'/g,"\\'")}', true)">${c.label}</button>`).join('');
+}
+
+// Handle a transcript (from voice or chip)
+// Calls Claude Opus 4.7 backend at /api/chat — falls back to regex matcher if API fails.
+async function handleUserInput(text, fromChip = false) {
+  if (!state.aiOpen) openAI();
+  log(`<span class="ts">[${new Date().toLocaleTimeString()}]</span> <span class="heard">heard:</span> "${text}"${fromChip?' <span class="ts">(chip)</span>':''}`);
+  addUserBubble(text);
+  addTypingBubble();
+
+  let intentId = null;
+  let response = null;
+  let params = {};
+  let usedFallback = false;
+
+  // ===== 1. Local fast classification with regex (handles all 9 workflows accurately) =====
+  const regexMatch = matchIntent(text);
+  const intentHint = regexMatch ? regexMatch.intent.id : null;
+  const paramsHint = regexMatch ? regexMatch.params : {};
+  if (intentHint) log(`<span class="intent">classifier:</span> ${intentHint} <span class="ts">(local)</span>`);
+
+  // ===== 2. Send to Claude for natural language response (with intent hint) =====
+  try {
+    const res = await fetch('/api/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        text,
+        lang: state.lang,
+        intent_hint: intentHint,
+        params_hint: paramsHint,
+      }),
+    });
+    const data = await res.json();
+    if (res.ok && data.intent) {
+      intentId = data.intent;
+      response = data.response;
+      // If Claude returned params, prefer them; otherwise keep regex-extracted
+      params = (data.params && Object.keys(data.params).length) ? data.params : paramsHint;
+      if (data._usage) {
+        log(`<span class="speak">tokens:</span> in=${data._usage.input} cached=${data._usage.cache_read} out=${data._usage.output} <span class="ts">(${data._model||'opus'})</span>`);
+      }
+    } else if (data.fallback) {
+      usedFallback = true;
+      log(`<span class="err">API err:</span> ${data.error||'unknown'} — using local fallback`);
+    }
+  } catch (e) {
+    usedFallback = true;
+    log(`<span class="err">API fail:</span> ${e.message} — using local fallback`);
+  }
+
+  // ===== 3. Fallback to regex result if Claude failed =====
+  if (!intentId) {
+    if (regexMatch) {
+      intentId = regexMatch.intent.id;
+      response = regexMatch.intent.response[state.lang](regexMatch.params);
+      params = regexMatch.params;
+    } else {
+      intentId = 'unknown';
+      response = t('ai.unknown');
+    }
+    if (usedFallback) log(`<span class="intent">fallback intent:</span> ${intentId}`);
+  }
+
+  removeTypingBubble();
+  state.lastIntent = intentId;
+  log(`<span class="intent">intent:</span> ${intentId} ${JSON.stringify(params)}`);
+  addAIBubble(response);
+
+  // ===== 3. Navigate based on intent =====
+  if (intentId !== 'unknown') {
+    addActionBubble(`${t('ai.action.opening')} → ${intentId}`);
+    setTimeout(() => {
+      closeAI();
+      const intent = INTENTS.find(i => i.id === intentId);
+      if (intent && intent.action) intent.action(params);
+    }, 1800);
+  }
+}
+
+// ============= TEXT-TO-SPEECH (DISABLED per scope decision) =============
+// AI replies in TEXT only — no voice output. STT (input) remains active.
+function speak(_) { /* intentionally a no-op */ }
+
+// ============= SPEECH RECOGNITION =============
+let recognition = null;
+function setupVoice() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) {
+    document.getElementById('mic-hint').textContent = t('voice.nosupport');
+    document.getElementById('voice-status').textContent = t('voice.nosupport');
+    return;
+  }
+  recognition = new SR();
+  recognition.continuous = false;
+  recognition.interimResults = true;
+  recognition.maxAlternatives = 3;
+  recognition.onresult = (e) => {
+    let finalT = '';
+    let interim = '';
+    for (let i = e.resultIndex; i < e.results.length; i++) {
+      const transcript = e.results[i][0].transcript;
+      if (e.results[i].isFinal) finalT += transcript;
+      else interim += transcript;
+    }
+    if (interim) document.getElementById('voice-transcript').textContent = interim + '…';
+    if (finalT) {
+      document.getElementById('voice-transcript').textContent = finalT;
+      log(`<span class="heard">final:</span> "${finalT}"`);
+      handleUserInput(finalT.trim());
+    }
+  };
+  recognition.onstart = () => {
+    state.micActive = true;
+    updateMicUI();
+    document.getElementById('voice-status').textContent = `${t('voice.listening')} (${recognition.lang})`;
+  };
+  recognition.onend = () => {
+    state.micActive = false;
+    updateMicUI();
+    document.getElementById('voice-status').textContent = t('voice.idle');
+  };
+  recognition.onerror = (e) => {
+    state.micActive = false;
+    updateMicUI();
+    if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
+      document.getElementById('voice-status').textContent = t('voice.permdenied');
+      log(`<span class="err">err:</span> permission denied`);
+    } else {
+      document.getElementById('voice-status').textContent = `${t('voice.err')}: ${e.error}`;
+      log(`<span class="err">err:</span> ${e.error}`);
+    }
+  };
+}
+function toggleMic() {
+  if (!recognition) { showToast(t('voice.nosupport')); return; }
+  if (state.micActive) { try { recognition.stop(); } catch(_) {} return; }
+  const langMap = { en: 'en-US', th: 'th-TH', lo: 'lo-LA' };
+  recognition.lang = langMap[state.lang];
+  try { recognition.start(); } catch(e) { log(`<span class="err">err:</span> ${e.message}`); }
+}
+function updateMicUI() {
+  const btn = document.getElementById('mic-btn');
+  if (btn) btn.classList.toggle('listening', state.micActive);
+}
+
+// ============= MISC =============
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => el.classList.remove('show'), 2200);
+}
+function highlightEl(id) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.classList.add('ai-highlight');
+  setTimeout(() => el.classList.remove('ai-highlight'), 4500);
+}
+function log(html) {
+  const el = document.getElementById('log');
+  if (!el) return;
+  const line = document.createElement('div');
+  line.innerHTML = `<span class="ts">${new Date().toLocaleTimeString().slice(0,8)}</span> ${html}`;
+  el.appendChild(line);
+  el.scrollTop = el.scrollHeight;
+}
+function clearLog() { document.getElementById('log').innerHTML = ''; }
+
+// ============= LANGUAGE TOGGLE =============
+function setLang(lang) {
+  state.lang = lang;
+  document.body.classList.remove('lao', 'th');
+  if (lang === 'lo') document.body.classList.add('lao');
+  if (lang === 'th') document.body.classList.add('th');
+  document.querySelectorAll('.lang-tab').forEach(el =>
+    el.classList.toggle('active', el.dataset.lang === lang));
+  applyI18n();
+  renderScreens();
+  renderScenarios();
+  if (state.aiOpen) renderChips();
+  log(`<span class="nav">lang →</span> ${lang}`);
+}
+function applyI18n() {
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.dataset.i18n;
+    if (STRINGS[state.lang][key] !== undefined) el.textContent = STRINGS[state.lang][key];
+  });
+}
+
+// ============= SCENARIOS PANEL =============
+function renderScenarios() {
+  const scs = {
+    en: [
+      { wf: '1.3',  label: 'Check balance',         say: "What's my balance?" },
+      { wf: '1.5',  label: 'Transfer 500K to mom',  say: 'Transfer 500,000 to mom' },
+      { wf: '1.10', label: 'Lock my Visa card',     say: 'Lock my card' },
+      { wf: '1.10', label: 'Unlock my card',        say: 'Unlock my card' },
+      { wf: '1.12', label: 'Reset card PIN',        say: 'Change my card PIN' },
+      { wf: '1.13', label: 'Open virtual card',     say: 'Open a virtual card' },
+      { wf: '1.6',  label: 'Open Fix Deposit',      say: 'Open a fixed deposit account' },
+      { wf: '1.6',  label: 'Open Saving Account',   say: 'Open a saving account' },
+      { wf: '1.1',  label: 'Forgot password',       say: 'I forgot my password' },
+      { wf: '1.11', label: 'Freeze savings',        say: 'Freeze my saving account' },
+      { wf: '1.8',  label: 'FAQ — USD rate',        say: "What's today's USD rate" },
+      { wf: '1.8',  label: 'FAQ — Deposit rates',   say: 'Tell me about deposit products' },
+      { wf: '1.8',  label: 'FAQ — Loan products',   say: 'What loan products do you offer' },
+      { wf: '1.8',  label: 'FAQ — Fees',            say: 'What are the transfer fees' },
+      { wf: '1.8',  label: 'FAQ — Interest rate',   say: 'What is your interest rate' },
+    ],
+    th: [
+      { wf: '1.3',  label: 'เช็คยอดเงิน',             say: 'ยอดเงินเท่าไหร่' },
+      { wf: '1.5',  label: 'โอน 500K ให้แม่',         say: 'โอน 500,000 ให้แม่' },
+      { wf: '1.10', label: 'ล็อคบัตร Visa',           say: 'ล็อคบัตร' },
+      { wf: '1.10', label: 'ปลดล็อคบัตร',             say: 'ปลดล็อคบัตร' },
+      { wf: '1.12', label: 'เปลี่ยน PIN บัตร',        say: 'เปลี่ยน PIN บัตร' },
+      { wf: '1.13', label: 'เปิดบัตรเสมือน',           say: 'เปิดบัตรเสมือน' },
+      { wf: '1.6',  label: 'เปิดบัญชีฝากประจำ',       say: 'เปิดบัญชีฝากประจำ' },
+      { wf: '1.6',  label: 'เปิดบัญชีออมทรัพย์',      say: 'เปิดบัญชีออมทรัพย์' },
+      { wf: '1.1',  label: 'ลืมรหัสผ่าน',             say: 'ลืมรหัสผ่าน' },
+      { wf: '1.11', label: 'อายัดบัญชีออมทรัพย์',     say: 'อายัดบัญชีออมทรัพย์' },
+      { wf: '1.8',  label: 'FAQ — อัตรา USD',          say: 'อัตราแลกเปลี่ยน USD วันนี้' },
+      { wf: '1.8',  label: 'FAQ — ฝากประจำ',          say: 'ดอกเบี้ยฝากประจำเท่าไหร่' },
+      { wf: '1.8',  label: 'FAQ — สินเชื่อ',           say: 'มีสินเชื่ออะไรบ้าง' },
+      { wf: '1.8',  label: 'FAQ — ค่าธรรมเนียม',      say: 'ค่าธรรมเนียมโอนเท่าไหร่' },
+      { wf: '1.8',  label: 'FAQ — ดอกเบี้ย',          say: 'อัตราดอกเบี้ย' },
+    ],
+    lo: [
+      { wf: '1.3',  label: 'ກວດຍອດເງິນ',            say: 'ກວດຍອດເງິນ' },
+      { wf: '1.5',  label: 'ໂອນ 500K ໃຫ້ແມ່',       say: 'ໂອນ 500,000 ໃຫ້ແມ່' },
+      { wf: '1.10', label: 'ລ໋ອກບັດ',                say: 'ລ໋ອກບັດ' },
+      { wf: '1.10', label: 'ປົດລ໋ອກບັດ',             say: 'ປົດລ໋ອກບັດ' },
+      { wf: '1.12', label: 'ປ່ຽນ PIN ບັດ',           say: 'ປ່ຽນ PIN ບັດ' },
+      { wf: '1.13', label: 'ເປີດບັດເສມືອນ',           say: 'ເປີດບັດເສມືອນ' },
+      { wf: '1.6',  label: 'ເປີດບັນຊີຝາກປະຈຳ',       say: 'ເປີດບັນຊີຝາກປະຈຳ' },
+      { wf: '1.6',  label: 'ເປີດບັນຊີຝາກປະຢັດ',      say: 'ເປີດບັນຊີຝາກປະຢັດ' },
+      { wf: '1.1',  label: 'ລືມລະຫັດຜ່ານ',            say: 'ລືມລະຫັດຜ່ານ' },
+      { wf: '1.11', label: 'ອາຍັດບັນຊີຝາກປະຢັດ',    say: 'ອາຍັດບັນຊີຝາກປະຢັດ' },
+      { wf: '1.8',  label: 'FAQ — ອັດຕາ USD',         say: 'ອັດຕາແລກປ່ຽນ USD ມື້ນີ້' },
+      { wf: '1.8',  label: 'FAQ — ຝາກປະຈຳ',          say: 'ດອກເບ້ຍຝາກປະຈຳ' },
+      { wf: '1.8',  label: 'FAQ — ສິນເຊື່ອ',          say: 'ມີສິນເຊື່ອຫຍັງແດ່' },
+      { wf: '1.8',  label: 'FAQ — ຄ່າທຳນຽມ',         say: 'ຄ່າທຳນຽມໂອນເງິນ' },
+      { wf: '1.8',  label: 'FAQ — ດອກເບ້ຍ',          say: 'ອັດຕາດອກເບ້ຍ' },
+    ],
+  };
+  const list = scs[state.lang];
+  document.getElementById('scenario-list').innerHTML = list.map(s => `
+    <button onclick="handleUserInput('${s.say.replace(/'/g,"\\'")}', true)" class="w-full text-left bg-white/5 hover:bg-jdb-blue/20 border border-white/10 hover:border-jdb-blue rounded-xl p-2.5 transition">
+      <div class="text-[10px] font-bold tracking-widest text-jdb-gold mb-0.5">WORKFLOW ${s.wf}</div>
+      <div class="text-[12.5px] font-bold text-white">${s.label}</div>
+      <div class="text-[11px] text-slate-400 mt-0.5">"${s.say}"</div>
+    </button>`).join('');
+}
+
+// ============= RESET =============
+function resetAll() {
+  state.balanceVisible = false;
+  state.cardLocked = false;
+  state.savingFrozen = false;
+  state.selectedBank = BANKS[0];
+  state.lastNavParams = {};
+  state.lastIntent = null;
+  // Cancel any pending TTS / SR
+  if ('speechSynthesis' in window) speechSynthesis.cancel();
+  if (recognition && state.micActive) try { recognition.stop(); } catch(_) {}
+  closeAI();
+  nav('home');
+  clearLog();
+  log(`<span class="nav">reset</span>`);
+}
+
+// ============= CLOCK =============
+function updateClock() {
+  const d = new Date();
+  const hh = String(d.getHours()).padStart(2,'0');
+  const mm = String(d.getMinutes()).padStart(2,'0');
+  const el = document.getElementById('status-time');
+  if (el) el.textContent = `${hh}:${mm}`;
+}
+
+// ============= INIT =============
+document.addEventListener('DOMContentLoaded', () => {
+  setLang('en');
+  renderScreens();
+  renderScenarios();
+  setupVoice();
+  updateClock();
+  setInterval(updateClock, 30000);
+  document.getElementById('voice-status').textContent = t('voice.idle');
+  log(`<span class="nav">ready</span> — voice: ${recognition?'enabled':'unavailable'}`);
+});
+function renderOldChat() {
+  return `
+    <div class="screen active flex-col">
+      <div class="jdb-header pt-3 pb-3 px-5 relative">
+        <button onclick="nav('call-center')" class="absolute left-3 top-3 text-white"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></button>
+        <div class="text-center font-bold text-[16px]">JDB Bank Support</div>
+        <div class="absolute right-3 top-3 w-7 h-7 rounded-full bg-white/15 flex items-center justify-center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg></div>
+      </div>
+      <div class="screen-body p-4 space-y-3">
+        <div class="text-center text-[11px] text-slate-500">15:36</div>
+        <div class="text-[10px] text-slate-500">JDB Live chat</div>
+        <div class="flex gap-2"><div class="w-7 h-7 rounded-full bg-cyan-100 flex items-center justify-center text-sm">🙂</div><div class="bubble-ai">Hi there. Ask me a question and I'll try to help.</div></div>
+        <div class="flex gap-2"><div class="w-7 h-7 rounded-full bg-cyan-100 flex items-center justify-center text-sm">🙂</div><div class="bubble-ai">What can we help you with?</div></div>
+        <div class="flex justify-end"><div class="bubble-user">Sale and marketing support</div></div>
+        <div class="text-[10px] text-slate-500">JDB Live chat</div>
+        <div class="flex gap-2"><div class="w-7 h-7 rounded-full bg-cyan-100 flex items-center justify-center text-sm">🙂</div><div class="bubble-ai">Which promotions do you want to ask?</div></div>
+        <div class="flex gap-2 ml-9"><button class="chip-pill">Promotion A</button><button class="chip-pill">Promotion B</button></div>
+        <div class="flex justify-end"><div class="bubble-user">Promotion A</div></div>
+        <div class="text-[10px] text-slate-500">JDB Live chat</div>
+        <div class="flex gap-2"><div class="w-7 h-7 rounded-full bg-cyan-100 flex items-center justify-center text-sm">🙂</div><div class="bubble-ai">Text info / Help Center Article</div></div>
+        <div class="flex gap-2 mt-2"><div class="w-7"></div><div class="text-[10px] text-slate-500">Just now</div></div>
+        <div class="mt-4 bg-amber-500/10 border border-amber-500/30 rounded-xl p-3 text-[11px] text-amber-300">⚠️ This is the existing rule-based bot. Open the AI Assistant instead → tap the red mic button.</div>
+      </div>
+    </div>`;
+}
+
+function renderHistories() {
+  return `
+    <div class="screen active flex-col">
+      <div class="jdb-header pt-3 pb-3 px-5 relative">
+        <button onclick="nav('home')" class="absolute left-3 top-3 text-white"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></button>
+        <div class="text-center font-bold text-[16px] mb-3">${t('tile.histories')}</div>
+        <div class="flex justify-around text-[12px] font-semibold border-b border-white/15 -mx-5 px-5">
+          <button class="py-2 border-b-2 border-white">Transfer</button>
+          <button class="py-2 text-white/60">Top Up</button>
+          <button class="py-2 text-white/60">Pay Bill</button>
+        </div>
+      </div>
+      <div class="screen-body p-4">
+        <div class="flex justify-end mb-3"><span class="chip-pill active">2026 ▾</span></div>
+        ${TRANSACTIONS.filter(tx => tx.kind === 'transfer').map(tx => `
+          <div class="bg-white/3 border border-white/8 rounded-xl p-3 mb-2">
+            <div class="text-[13px] font-bold">${tx.label}</div>
+            <div class="text-[10px] text-slate-400 num">${tx.dt}</div>
+            <div class="num text-[14px] font-bold mt-1 text-red-400">${fmtAmt(tx.amount)} LAK</div>
+          </div>`).join('') || '<div class="text-center text-slate-500 py-10 text-[12px]">No records</div>'}
+      </div>
+    </div>`;
+}
+</script>
+</body>
+</html>

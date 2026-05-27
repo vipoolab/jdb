@@ -1,0 +1,8 @@
+build_pptx.py
+build_docx.py
+video_frames/
+video_unique/
+*.pptx
+*.docx
+*_backup.html
+.claude/

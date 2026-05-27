@@ -1,0 +1,33 @@
+# Dependencies
+node_modules/
+
+# Vercel / Railway local config
+.vercel/
+.railway/
+
+# Claude tooling
+.claude/
+
+# ===== CONFIDENTIAL — never commit =====
+# Proposal documents (client-confidential)
+*.pptx
+*.docx
+~$*
+# Source scripts that embed proposal content
+build_pptx.py
+build_docx.py
+# Screenshots extracted from the real JDB app recording (confidential)
+video_frames/
+video_unique/
+*.mp4
+# Backups
+*_backup.html
+
+# Env / secrets
+.env
+.env.*
+*.key
+
+# OS junk
+.DS_Store
+Thumbs.db
