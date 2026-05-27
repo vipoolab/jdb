@@ -259,26 +259,38 @@
     30% { opacity: 1; transform: translateY(-4px); }
   }
 
-  /* ============= MIC BUTTON STATES ============= */
-  .mic-btn {
-    width: 64px; height: 64px; border-radius: 100%;
-    background: linear-gradient(135deg, #dc2626, #991b1b);
-    display: flex; align-items: center; justify-content: center; color: white;
-    box-shadow: 0 8px 24px -4px rgba(220,38,38,.5);
-    position: relative; transition: all .15s;
+  /* ============= INLINE MIC (inside input pill) ============= */
+  .mic-inline {
+    width: 38px; height: 38px; border-radius: 100%; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    color: #94a3b8; transition: all .15s; position: relative;
   }
-  .mic-btn:active { transform: scale(.94); }
-  .mic-btn.listening {
-    background: linear-gradient(135deg, #ef4444, #dc2626);
+  .mic-inline:hover { color: #fff; background: rgba(255,255,255,.08); }
+  .mic-inline:active { transform: scale(.9); }
+  .mic-inline.listening {
+    color: #fff; background: linear-gradient(135deg, #ef4444, #dc2626);
   }
-  .mic-btn.listening::before {
-    content: ''; position: absolute; inset: -8px; border-radius: 100%;
-    border: 3px solid rgba(239,68,68,.7);
+  .mic-inline.listening::before {
+    content: ''; position: absolute; inset: -3px; border-radius: 100%;
+    border: 2px solid rgba(239,68,68,.7);
     animation: mic-ripple 1s ease-out infinite;
   }
   @keyframes mic-ripple {
-    0% { transform: scale(.95); opacity: 1; }
-    100% { transform: scale(1.45); opacity: 0; }
+    0% { transform: scale(.9); opacity: 1; }
+    100% { transform: scale(1.5); opacity: 0; }
+  }
+  /* ============= SEND BUTTON ============= */
+  .send-btn {
+    width: 46px; height: 46px; border-radius: 100%; flex-shrink: 0;
+    background: linear-gradient(135deg, #1d4ed8, #1e3a8a);
+    display: flex; align-items: center; justify-content: center; color: white;
+    transition: all .15s; box-shadow: 0 4px 12px -2px rgba(29,78,216,.5);
+  }
+  .send-btn:not(:disabled):hover { transform: scale(1.05); }
+  .send-btn:not(:disabled):active { transform: scale(.92); }
+  .send-btn:disabled {
+    background: rgba(255,255,255,.08); color: #64748b;
+    box-shadow: none; cursor: default;
   }
 
   /* ============= LANGUAGE TOGGLE ============= */
@@ -518,12 +530,24 @@
             <div id="ai-chips" class="flex gap-1.5 overflow-x-auto pb-2" style="scrollbar-width:none"></div>
           </div>
 
-          <!-- Mic + input -->
-          <div class="px-5 pb-5 flex items-center justify-between gap-3 border-t border-white/8 pt-3">
-            <div class="text-[11px] text-slate-400 flex-1" id="mic-hint" data-i18n="ai.michint">Tap mic and speak in Thai, English, or Lao</div>
-            <button class="mic-btn" id="mic-btn" onclick="toggleMic()">
-              <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 11a1 1 0 1 0-2 0 5 5 0 0 1-10 0 1 1 0 1 0-2 0 7 7 0 0 0 6 6.93V20H8a1 1 0 1 0 0 2h8a1 1 0 1 0 0-2h-3v-2.07A7 7 0 0 0 19 11z"/></svg>
-            </button>
+          <!-- Text input + mic + send -->
+          <div class="px-4 pb-4 pt-3 border-t border-white/8">
+            <div class="flex items-center gap-2">
+              <div class="flex-1 flex items-center bg-white/8 rounded-full pl-4 pr-1.5 transition focus-within:bg-white/12 focus-within:ring-1 focus-within:ring-jdb-blue/50">
+                <input id="text-input" type="text" autocomplete="off" enterkeyhint="send"
+                  placeholder="Type a message…" data-i18n-ph="ai.inputph"
+                  class="flex-1 bg-transparent text-[14px] text-white placeholder:text-slate-500 focus:outline-none py-3"
+                  onkeydown="if(event.key==='Enter'){event.preventDefault();sendTextInput();}"
+                  oninput="updateInputButtons()" />
+                <button class="mic-inline" id="mic-btn" onclick="toggleMic()" aria-label="voice input" title="Tap to speak">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 11a1 1 0 1 0-2 0 5 5 0 0 1-10 0 1 1 0 1 0-2 0 7 7 0 0 0 6 6.93V20H8a1 1 0 1 0 0 2h8a1 1 0 1 0 0-2h-3v-2.07A7 7 0 0 0 19 11z"/></svg>
+                </button>
+              </div>
+              <button class="send-btn" id="send-btn" onclick="sendTextInput()" aria-label="send" disabled>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+              </button>
+            </div>
+            <div class="text-[10px] text-slate-500 text-center mt-2" id="mic-hint" data-i18n="ai.michint">Type a message, or tap the mic to speak — Thai, English, or Lao</div>
           </div>
         </div>
 
@@ -719,7 +743,8 @@ const STRINGS = {
     'ai.online': 'Qwen 3.5 · TH + EN + ລາວ · voice in · text out',
     'ai.greeting': 'Hi! I am JDB AI. How can I help? You can speak or type in Thai, English, or Lao — I will reply in text.',
     'ai.trysaying': 'TRY SAYING',
-    'ai.michint': 'Tap mic and speak — I will reply in text',
+    'ai.inputph': 'Type a message…',
+    'ai.michint': 'Type a message, or tap the mic to speak — Thai, English, or Lao',
     'ai.listening': 'Listening...',
     'ai.thinking': 'Thinking...',
     'ai.unknown': "I didn't catch that. You can ask about your balance, transfer money, lock a card, open an account, reset PIN or password.",
@@ -822,7 +847,8 @@ const STRINGS = {
     'ai.online': 'Qwen 3.5 · ไทย + อังกฤษ + ลาว · พูดเข้า ตอบเป็นข้อความ',
     'ai.greeting': 'สวัสดีค่ะ ฉันเป็น AI ของ JDB มีอะไรให้ช่วย? พูดหรือพิมพ์ได้ทั้งไทย อังกฤษ หรือลาว ฉันจะตอบเป็นข้อความ',
     'ai.trysaying': 'ลองพูดว่า',
-    'ai.michint': 'แตะไมโครโฟนแล้วพูด — ตอบเป็นข้อความ',
+    'ai.inputph': 'พิมพ์ข้อความ…',
+    'ai.michint': 'พิมพ์ข้อความ หรือแตะไมค์เพื่อพูด — ไทย อังกฤษ หรือ ลาว',
     'ai.listening': 'กำลังฟัง...',
     'ai.thinking': 'กำลังคิด...',
     'ai.unknown': 'ฟังไม่ชัดเลยค่ะ ลองพูดเช่น "ยอดเงินเท่าไหร่", "โอนเงิน 500,000 ให้แม่", "ล็อคบัตร", "เปิดบัญชี" ดูนะคะ',
@@ -925,7 +951,8 @@ const STRINGS = {
     'ai.online': 'Qwen 3.5 · ໄທ + ອັງກິດ + ລາວ · ເວົ້າເຂົ້າ ຕອບເປັນຂໍ້ຄວາມ',
     'ai.greeting': 'ສະບາຍດີເຈົ້າ! ຂ້ອຍແມ່ນ AI ຂອງ JDB. ມີຫຍັງໃຫ້ຊ່ວຍບໍ່? ເວົ້າ ຫຼື ພິມໄດ້ທັງລາວ ໄທ ຫຼື ອັງກິດ ຂ້ອຍຈະຕອບເປັນຂໍ້ຄວາມ',
     'ai.trysaying': 'ລອງເວົ້າວ່າ',
-    'ai.michint': 'ແຕະໄມໂຄຣໂຟນແລ້ວເວົ້າ — ຕອບເປັນຂໍ້ຄວາມ',
+    'ai.inputph': 'ພິມຂໍ້ຄວາມ…',
+    'ai.michint': 'ພິມຂໍ້ຄວາມ ຫຼື ແຕະໄມໂຄຣໂຟນເພື່ອເວົ້າ — ໄທ ອັງກິດ ຫຼື ລາວ',
     'ai.listening': 'ກຳລັງຟັງ...',
     'ai.thinking': 'ກຳລັງຄິດ...',
     'ai.unknown': 'ຟັງບໍ່ຈະແຈ້ງ ລອງເວົ້າວ່າ "ກວດຍອດເງິນ", "ໂອນເງິນ 500,000 ໃຫ້ແມ່", "ລ໋ອກບັດ", "ເປີດບັນຊີ"',
@@ -2275,7 +2302,24 @@ function renderChips() {
   wrap.innerHTML = chips.map(c => `<button class="chip-pill" onclick="handleUserInput('${c.say.replace(/'/g,"\\'")}', true)">${c.label}</button>`).join('');
 }
 
-// Handle a transcript (from voice or chip)
+// ============= TEXT INPUT (typed) =============
+function sendTextInput() {
+  const input = document.getElementById('text-input');
+  if (!input) return;
+  const text = input.value.trim();
+  if (!text) return;
+  input.value = '';
+  updateInputButtons();
+  handleUserInput(text, false);
+}
+function updateInputButtons() {
+  const input = document.getElementById('text-input');
+  const send = document.getElementById('send-btn');
+  if (!input || !send) return;
+  send.disabled = input.value.trim().length === 0;
+}
+
+// Handle a transcript (from voice, chip, or typed text)
 // Calls Claude Opus 4.7 backend at /api/chat — falls back to regex matcher if API fails.
 async function handleUserInput(text, fromChip = false) {
   if (!state.aiOpen) openAI();
@@ -2461,6 +2505,11 @@ function applyI18n() {
   document.querySelectorAll('[data-i18n]').forEach(el => {
     const key = el.dataset.i18n;
     if (STRINGS[state.lang][key] !== undefined) el.textContent = STRINGS[state.lang][key];
+  });
+  // Placeholder attributes
+  document.querySelectorAll('[data-i18n-ph]').forEach(el => {
+    const key = el.dataset.i18nPh;
+    if (STRINGS[state.lang][key] !== undefined) el.setAttribute('placeholder', STRINGS[state.lang][key]);
   });
 }
 
